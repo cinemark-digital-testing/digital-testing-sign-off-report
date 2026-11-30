@@ -62,13 +62,14 @@ img { max-width: 100%; height: auto; border: 0; }
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 8px 18px 10px;
+  padding: 10px 18px 12px;
 }
 .brand img {
-  height: 86px;
+  height: 118px;
   width: auto;
   display: block;
   background: #000;
+  flex: 0 0 auto;
 }
 .dept {
   margin-left: auto;
@@ -94,7 +95,15 @@ img { max-width: 100%; height: auto; border: 0; }
   box-shadow: var(--shadow);
   border-top: 6px solid var(--red);
 }
-.hero h1 { margin: 0 0 10px; font-size: 26px; letter-spacing: -.02em; line-height: 1.25; }
+.hero-row > div:first-child { flex: 1 1 28rem; min-width: min(100%, 18rem); }
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: 34px;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
 .hero .sub { color: var(--red); font-weight: 700; font-size: 15px; margin: 0 0 10px; line-height: 1.4; }
 .hero p.lead { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
 .hero-row {
@@ -455,8 +464,8 @@ select {
   .field.span2, .field.span4 { grid-column: span 2; }
   .issue-card .fields { grid-template-columns: 1fr 1fr; }
   .issue-row { grid-template-columns: 1fr; }
-  .brand img { height: 72px; }
-  .hero h1 { font-size: 22px; }
+  .brand img { height: 100px; }
+  .hero h1 { font-size: 30px; }
   .dept { font-size: 13px; }
 }
 @media (max-width: 640px) {
@@ -465,7 +474,8 @@ select {
   .field.span2, .field.span4 { grid-column: span 1; }
   .issue-card .fields { grid-template-columns: 1fr; }
   .topin { padding: 8px 12px; }
-  .brand img { height: 64px; }
+  .brand img { height: 88px; }
+  .hero h1 { font-size: 28px; }
 }
 
 .pdf-opt {
@@ -561,7 +571,7 @@ select {
         <h1>Digital Testing Sign-Off Report</h1>
         <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. Tap <b>Generate PDF</b> to save or share the report.</p>
         <div class="saved" id="saved-msg"></div>
-        <p class="ver-stamp">v2026.11.24-6</p>
+        <p class="ver-stamp">v2026.11.30-1</p>
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="btn-save">Save Progress</button>
@@ -600,16 +610,6 @@ select {
       <div class="field"><label for="f-startfw">Starting Firmware</label><input id="f-startfw" data-key="startFw" type="text" placeholder="Installed version before update"></div>
       <div class="field"><label for="f-equip">Equipment Type</label>
         <input id="f-equip" data-key="equipmentType" type="text" placeholder="e.g. ICMP-XS, SP4K, ScreenX">
-      </div>
-      <div class="field"><label for="f-config">Configuration</label>
-        <select id="f-config" data-key="config">
-          <option value="">Select…</option>
-          <option>2D Standard</option>
-          <option>3D</option>
-          <option>XD</option>
-          <option>ScreenX</option>
-          <option>Lab / Other</option>
-        </select>
       </div>
     </div>
     <div class="instruct" style="margin-top:14px">
@@ -764,7 +764,7 @@ select {
       </div>
     </div>
   </section>
-  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.24-6</p>
+  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-1</p>
 </main>
 
 <div class="dock">
@@ -781,7 +781,7 @@ select {
   <script>
 (function () {
   const STORE_KEY = 'icmpxs-test-procedure-1.9.28';
-  const FORM_VERSION = 'v2026.11.24-6';
+  const FORM_VERSION = 'v2026.11.30-1';
 
   const CASES = [
     {
@@ -1616,8 +1616,8 @@ select {
     const mgrSig = sigData('sig-manager');
     const generated = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
-    function row(label, value) {
-      return '<div class="r-field"><div class="r-lab">' + escapeHtml(label) + '</div><div class="r-val">' + escapeHtml(value || '—') + '</div></div>';
+    function row(label, value, span) {
+      return '<div class="r-field' + (span ? ' r-span' + span : '') + '"><div class="r-lab">' + escapeHtml(label) + '</div><div class="r-val">' + escapeHtml(value || '—') + '</div></div>';
     }
     function badge(s) {
       const map = { pass: ['PASS', '#0f7a56', '#e7f6f0'], fail: ['FAIL', '#c81d25', '#fdecee'], blocked: ['BLOCKED', '#b86a00', '#fff6e5'], skipped: ['SKIPPED', '#444', '#eef0f2'], inprogress: ['IN PROGRESS', '#1e6ea8', '#e8f3fa'] };
@@ -1674,10 +1674,9 @@ select {
             row('Test Date', fmtDate(f.testDate)) +
             row('Tester', f.tester) +
             row('Environment', f.environment) +
-            row('Upgrade Path', f.upgradePath) +
+            row('Upgrade Path', f.upgradePath, 2) +
             row('Starting Firmware', f.startFw) +
             row('Equipment Type', f.equipmentType) +
-            row('Configuration', f.config) +
           '</div>' +
         '</section>' +
         '<p class="r-instr"><b>Instructions:</b> Execute each scenario end-to-end. Each test case validates multiple related checkpoints in a single workflow. Mark PASS only if ALL checkpoints within the scenario work correctly. Document specific failures in Issues found.</p>' +
@@ -1746,15 +1745,17 @@ select {
       #pdf-document, #pdf-document * { box-sizing: border-box; }
       #pdf-document { font: 11px/1.4 Helvetica, Arial, sans-serif; color: #1a1a1a; background: #fff; width: 730px; }
       .r-page { padding: 0 0 12px; }
-      .r-head { display: flex; gap: 14px; align-items: center; background: #0c0c0d; color: #fff; padding: 12px 18px; }
-      .r-logo { height: 86px; width: auto; background: #000; flex: 0 0 auto; display: block; }
-      .r-dept { font-size: 9px; letter-spacing: .04em; font-weight: 700; opacity: .85; }
-      .r-title { font-size: 18px; font-weight: 800; letter-spacing: -.01em; margin: 3px 0; }
+      .r-head { display: flex; gap: 16px; align-items: center; background: #0c0c0d; color: #fff; padding: 14px 18px; }
+      .r-logo { height: 120px; width: auto; background: #000; flex: 0 0 auto; display: block; }
+      .r-head-txt { min-width: 0; flex: 1 1 auto; }
+      .r-dept { font-size: 11px; letter-spacing: .04em; font-weight: 700; opacity: .85; }
+      .r-title { font-size: 26px; font-weight: 800; letter-spacing: -.03em; margin: 4px 0; line-height: 1.15; white-space: nowrap; }
       .r-sub { font-size: 10px; opacity: .9; }
-      .r-meta { font-size: 9px; opacity: .7; margin-top: 4px; }
+      .r-meta { font-size: 10px; opacity: .7; margin-top: 4px; }
       .r-box { padding: 10px 16px 8px; }
       .r-sec { font-size: 12px; font-weight: 800; letter-spacing: 0; color: #e31837; margin: 0 0 10px; border-bottom: 2px solid #e31837; padding-bottom: 4px; }
       .r-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px 10px; }
+      .r-span2 { grid-column: span 2; }
       .r-lab { font-size: 9px; color: #667; letter-spacing: 0; font-weight: 700; margin-bottom: 2px; }
       .r-val { font-size: 11px; font-weight: 600; border-bottom: 1px solid #e4e4e4; min-height: 16px; padding: 1px 0 3px; overflow-wrap: anywhere; word-break: break-word; }
       .r-instr { margin: 4px 16px 10px; padding: 8px 10px; background: #fff8e8; border-left: 3px solid #b86a00; font-size: 10px; }
