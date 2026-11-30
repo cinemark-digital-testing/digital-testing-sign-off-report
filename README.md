@@ -1,5 +1,5 @@
 # Digital Testing Sign-Off Report
 
-iPad-friendly lab and field test form (v2026.11.30-11). Open the published GitHub Pages site to fill the report and generate a PDF.
+iPad-friendly lab and field test form (v2026.11.30-12). Open the published GitHub Pages site to fill the report and generate a PDF.
 
 The first page load is the form only. The PDF engine (`html2pdf.bundle.min.js`) is fetched when you tap **Generate PDF**.
