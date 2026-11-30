@@ -368,7 +368,8 @@ select {
 .status-bar button.sel.pass { background: var(--green-bg); color: #0e6848; border-color: #86ccb2; }
 .status-bar button.sel.fail { background: var(--danger-bg); color: #a61723; border-color: #eea2a8; }
 .status-bar button.sel.blocked { background: var(--amber-bg); color: #8a5300; border-color: #e8c27a; }
-.status-bar button.sel.skipped { background: #eef0f2; color: #555; border-color: #cfd3d8; }
+.status-bar button.sel.skipped,
+.status-bar button.sel.na { background: #eef0f2; color: #555; border-color: #cfd3d8; }
 .status-bar button.sel.inprogress { background: var(--blue-bg); color: #15557f; border-color: #8cbfe0; }
 .tc-body { padding: 16px; display: grid; gap: 16px; }
 .scope {
@@ -873,6 +874,29 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
 }
 .link-quiet:hover { color: var(--ink); }
 
+.approval-score {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #3b4250;
+}
+.approval-alert {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: #fdecee;
+  border: 1.5px solid #eea2a8;
+  border-radius: 12px;
+  color: #a61723;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.approval-alert[hidden] { display: none !important; }
+@media print {
+  .approval-alert { display: none !important; }
+}
+
   </style>
 </head>
 <body>
@@ -1049,6 +1073,8 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           <option>APPROVED FOR BETA DEPLOYMENT</option>
           <option>NO-GO</option>
         </select>
+        <p class="approval-score" id="approval-score">Pass rate: 0% (0 of 0 applicable, excluding N/A). Approved needs ≥80%; Approved for Beta Deployment needs ≥50%.</p>
+        <p class="approval-alert" id="approval-alert" hidden role="alert"></p>
       </div>
     </div>
     <div class="sign-grid">
@@ -1066,6 +1092,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
               <option>APPROVED FOR BETA DEPLOYMENT</option>
               <option>NO-GO</option>
             </select>
+            <p class="approval-score">Pass rate: 0% (0 of 0 applicable, excluding N/A). Approved needs ≥80%; Approved for Beta Deployment needs ≥50%.</p>
           </div>
         </div>
         <label class="field-label">Signature</label>
@@ -1404,6 +1431,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     ['fail', 'FAIL'],
     ['blocked', 'BLOCKED'],
     ['skipped', 'SKIPPED'],
+    ['na', 'N/A'],
     ['inprogress', 'IN PROGRESS']
   ];
 
@@ -1572,9 +1600,16 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     return m[2] + '/' + m[3] + '/' + m[1];
   }
 
-  function calc() {
+  const APPROVE_MIN = 80;
+  const BETA_MIN = 50;
+
+  function isExcludedStatus(s) {
+    return s === 'skipped' || s === 'na';
+  }
+
+  function passScore() {
     const total = CASES.length;
-    let pass = 0, fail = 0, blocked = 0, skipped = 0, inprog = 0, done = 0;
+    let pass = 0, fail = 0, blocked = 0, skipped = 0, na = 0, inprog = 0, done = 0;
     CASES.forEach(tc => {
       const s = state.status[tc.id];
       if (s) done++;
@@ -1582,9 +1617,67 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       if (s === 'fail') fail++;
       if (s === 'blocked') blocked++;
       if (s === 'skipped') skipped++;
+      if (s === 'na') na++;
       if (s === 'inprogress') inprog++;
     });
-    const rate = total ? Math.round((pass / total) * 100) : 0;
+    const applicable = total - skipped - na;
+    const rate = applicable ? Math.round((pass / applicable) * 100) : 0;
+    return { total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, done: done, applicable: applicable, rate: rate };
+  }
+
+  function approvalMessage(decision, rate) {
+    if (decision === 'APPROVED' && rate < APPROVE_MIN) {
+      return 'Cannot approve: pass rate is ' + rate + '%, minimum 80% required.';
+    }
+    if (decision === 'APPROVED FOR BETA DEPLOYMENT' && rate < BETA_MIN) {
+      return 'Cannot approve for Beta Deployment: pass rate is ' + rate + '%, minimum 50% required.';
+    }
+    return '';
+  }
+
+  function approvalScoreText(s) {
+    const ratePart = s.applicable
+      ? ('Pass rate: ' + s.rate + '% (' + s.pass + ' of ' + s.applicable + ' applicable, excluding N/A)')
+      : 'Pass rate: 0% (no applicable cases; N/A/Skipped excluded)';
+    return ratePart + '. Approved needs ≥80%; Approved for Beta Deployment needs ≥50%.';
+  }
+
+  function showApprovalAlert(msg) {
+    const el = $('#approval-alert');
+    if (el) {
+      el.hidden = !msg;
+      el.textContent = msg || '';
+      if (msg && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (msg) toast(msg);
+  }
+
+  function syncApprovalUI(summary) {
+    const s = summary || passScore();
+    $$('.approval-score').forEach(el => { el.textContent = approvalScoreText(s); });
+    let alertMsg = '';
+    ['#f-final', '#f-tdec'].forEach(sel => {
+      const el = $(sel);
+      if (!el) return;
+      const msg = approvalMessage(el.value, s.rate);
+      if (msg) {
+        el.value = '';
+        alertMsg = msg;
+      }
+    });
+    if (alertMsg) showApprovalAlert(alertMsg);
+    else {
+      const chosen = val('finalDecision') || val('testerDecision');
+      if (chosen) {
+        const el = $('#approval-alert');
+        if (el) { el.hidden = true; el.textContent = ''; }
+      }
+    }
+  }
+
+  function calc() {
+    const score = passScore();
+    const total = score.total, pass = score.pass, fail = score.fail, blocked = score.blocked, skipped = score.skipped, inprog = score.inprog, done = score.done, rate = score.rate, applicable = score.applicable, na = score.na;
     const openHigh = (state.issueLog || []).filter(i =>
       (i.severity === 'HIGH' || i.severity === 'CRITICAL') &&
       i.status !== 'RESOLVED' && i.status !== 'ACCEPTED' && (i.title || i.description)
@@ -1624,7 +1717,8 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     const color = decision === 'APPROVED' ? '#0f7a56' : decision === 'NO-GO' ? '#c81d25' : decision === 'CONDITIONAL RELEASE' ? '#b86a00' : '#555';
     $('#sys-decision').style.color = color;
     $('#m-rate').style.color = rate === 100 && done === total ? '#0f7a56' : rate >= 80 ? '#b86a00' : done ? '#c81d25' : '';
-    return { total, pass, fail, blocked, skipped, inprog, rate, decision, why, done, openHigh, openBlockers };
+    syncApprovalUI({ total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, rate: rate, applicable: applicable, done: done });
+    return { total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, rate: rate, applicable: applicable, decision: decision, why: why, done: done, openHigh: openHigh, openBlockers: openBlockers };
   }
 
   function collectFields() {
@@ -2016,7 +2110,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       return '<div class="r-field' + (span ? ' r-span' + span : '') + '"><div class="r-lab">' + escapeHtml(label) + '</div><div class="r-val">' + escapeHtml(value || '—') + '</div></div>';
     }
     function badge(s) {
-      const map = { pass: ['PASS', '#0f7a56', '#e7f6f0'], fail: ['FAIL', '#c81d25', '#fdecee'], blocked: ['BLOCKED', '#b86a00', '#fff6e5'], skipped: ['SKIPPED', '#444', '#eef0f2'], inprogress: ['IN PROGRESS', '#1e6ea8', '#e8f3fa'] };
+      const map = { pass: ['PASS', '#0f7a56', '#e7f6f0'], fail: ['FAIL', '#c81d25', '#fdecee'], blocked: ['BLOCKED', '#b86a00', '#fff6e5'], skipped: ['SKIPPED', '#444', '#eef0f2'], na: ['N/A', '#555', '#eef0f2'], inprogress: ['IN PROGRESS', '#1e6ea8', '#e8f3fa'] };
       const m = map[s] || ['PENDING', '#666', '#f1f1f1'];
       return '<span class="r-badge" style="color:' + m[1] + ';background:' + m[2] + ';border:1px solid ' + m[1] + '33">' + m[0] + '</span>';
     }
@@ -2096,8 +2190,10 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           '<tr><td>Failed</td><td>' + summary.fail + '</td></tr>' +
           '<tr><td>Blocked</td><td>' + summary.blocked + '</td></tr>' +
           '<tr><td>Skipped</td><td>' + summary.skipped + '</td></tr>' +
+          '<tr><td>N/A</td><td>' + (summary.na || 0) + '</td></tr>' +
           '<tr><td>In Progress</td><td>' + summary.inprog + '</td></tr>' +
-          '<tr><td>Pass Rate</td><td>' + summary.rate + '%</td></tr>' +
+          '<tr><td>Applicable Cases (excluding N/A / Skipped)</td><td>' + (summary.applicable != null ? summary.applicable : summary.total) + '</td></tr>' +
+          '<tr><td>Pass Rate</td><td>' + summary.rate + '% (' + summary.pass + ' of ' + (summary.applicable != null ? summary.applicable : summary.total) + ' applicable, excluding N/A). Approved requires ≥80%; Approved for Beta Deployment requires ≥50%; Conditional Release has no minimum.</td></tr>' +
         '</tbody></table>' +
         '<div class="avoid-break">' +
         '<h2 class="r-h2 red">Critical Issues Log</h2>' +
@@ -2106,7 +2202,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         '<h2 class="r-h2">Testing Notes &amp; Observations</h2>' +
         '<div class="r-notes">' + (f.notes ? escapeHtml(f.notes).replace(/\n/g, '<br>') : '—') + '</div>' +
         '<h2 class="r-h2">Sign-Off Approval</h2>' +
-        '<p class="r-criteria">Criteria: All CRITICAL pass, Pass Rate ≥80%, No open blockers.  System recommendation: <b style="color:' + recColor + '">' + escapeHtml(summary.decision) + '</b>. ' + escapeHtml(summary.why) + '</p>' +
+        '<p class="r-criteria">Pass rate: ' + summary.rate + '% (' + summary.pass + ' of ' + (summary.applicable != null ? summary.applicable : summary.total) + ' applicable, excluding N/A). Approved requires ≥80%; Approved for Beta Deployment requires ≥50%; Conditional Release has no minimum. Criteria: All CRITICAL pass, no open blockers. System recommendation: <b style="color:' + recColor + '">' + escapeHtml(summary.decision) + '</b>. ' + escapeHtml(summary.why) + '</p>' +
         '<div class="r-sign-grid avoid-break">' +
           '<div class="r-sign">' +
             '<div class="r-role">Tester Signature</div>' +
@@ -2440,8 +2536,14 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     } else if (!rmOk) {
       message = PDF_LOCK_MSG;
       scrollTo = isBypassOn() ? '#f-bypass-reason' : '#sig-box-second';
+    } else {
+      const score = passScore();
+      const approvalMsg = approvalMessage(val('finalDecision'), score.rate) || approvalMessage(val('testerDecision'), score.rate);
+      if (approvalMsg) {
+        return { ok: false, message: approvalMsg, scrollTo: '#f-final', testerOk: testerOk, rmOk: rmOk, approvalOk: false, rate: score.rate };
+      }
     }
-    return { ok: ok, message: message, scrollTo: scrollTo, testerOk: testerOk, rmOk: rmOk };
+    return { ok: ok, message: message, scrollTo: scrollTo, testerOk: testerOk, rmOk: rmOk, approvalOk: true };
   }
 
   function scrollToPdfGate(gate) {
@@ -3183,7 +3285,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     autoSave();
     return true;
   }
-  window.__ICMPXS = { generatePDF, calc, payload, autoSave, loadSaved, CASES, state, KNOWN_ISSUES, buildReport, clearSig, restoreSig, stampSignature, applyTesterDependentFields, initialsFor, normalizeTester, syncIncludeNotesClass, preparePrintReport, unmountReport, syncSignaturePrintImages, waitForPrintImages, FORM_VERSION, pdfFilename, ensureHtml2Pdf, buildShareLink, ingestSharePack, enterReviewMode, isBypassOn, syncBypassUI, pdfGate, syncPdfLock, assertPdfAllowed, get lastShare() { return lastShare; }, get reviewMode() { return reviewMode; }, get shareMeta() { return shareMeta; } };
+  window.__ICMPXS = { generatePDF, calc, payload, autoSave, loadSaved, CASES, state, KNOWN_ISSUES, buildReport, clearSig, restoreSig, stampSignature, applyTesterDependentFields, initialsFor, normalizeTester, syncIncludeNotesClass, preparePrintReport, unmountReport, syncSignaturePrintImages, waitForPrintImages, FORM_VERSION, pdfFilename, ensureHtml2Pdf, buildShareLink, ingestSharePack, enterReviewMode, isBypassOn, syncBypassUI, pdfGate, syncPdfLock, assertPdfAllowed, passScore, approvalMessage, syncApprovalUI, get lastShare() { return lastShare; }, get reviewMode() { return reviewMode; }, get shareMeta() { return shareMeta; } };
 
   function applyInitDefaults(savedFields) {
     if (!val('version')) val('version', '1.9.28');
