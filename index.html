@@ -690,6 +690,8 @@ body.review-mode .sig-box-second {
   .btn-outlook,
   #file-load-data,
   #btn-send-second,
+  #btn-pdf-end,
+  .end-actions,
   #btn-load-data { display: none !important; }
 }
 
@@ -727,7 +729,6 @@ body.bypass-on .bypass-reason-field input {
   border-color: #b86a00;
   background: #fffdf6;
 }
-body.bypass-on #rm-sign-fields,
 body.bypass-on #sig-box-second .sig-canvas-wrap,
 body.bypass-on #clear-sig-manager {
   opacity: .45;
@@ -737,6 +738,54 @@ body.bypass-on #btn-send-second { display: none !important; }
 body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
 @media print {
   .bypass-row { break-inside: avoid; }
+}
+
+
+.end-actions {
+  margin: 8px 0 8px;
+  padding: 16px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.end-actions-lead {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.end-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.end-actions-row .btn {
+  flex: 1 1 16rem;
+  min-height: 52px;
+  font-size: 17px;
+  font-weight: 800;
+  padding: 14px 18px;
+}
+@media print {
+  .end-actions { display: none !important; }
+}
+
+.share-howto {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background: #eef0fb;
+  border: 1.5px solid #c5c8e8;
+  border-radius: 12px;
+  color: #2b2f6b;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.share-howto.is-copied {
+  background: #e7f6f0;
+  border-color: #9ad4bf;
+  color: #0f7a56;
 }
 
 .link-quiet {
@@ -780,16 +829,15 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   <section class="hero">
     <div class="hero-row">
       <div>
-        <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, tap <b>Send for Second Signature</b> to share in Teams. Tap <b>Generate PDF</b> to save the report.</p>
+        <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, scroll to the bottom and tap <b>Send for Second Signature</b> to share in Teams. Tap <b>Generate PDF</b> to save the report.</p>
         <div class="saved" id="saved-msg"></div>
-        <p class="ver-stamp">v2026.11.30-5</p>
+        <p class="ver-stamp">v2026.11.30-6</p>
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="btn-save">Save Progress</button>
         <button type="button" class="btn ghost" id="btn-print">Print</button>
         <button type="button" class="btn dark" id="btn-clear">Clear Form</button>
         <button type="button" class="btn primary" id="btn-pdf">Generate PDF</button>
-        <button type="button" class="btn outline" id="btn-send-second">Send for Second Signature</button>
         <button type="button" class="link-quiet" id="btn-load-data">Load Report Data</button>
         <input type="file" id="file-load-data" accept=".signoff,.json,application/json" hidden>
         <label class="pdf-opt">
@@ -971,39 +1019,29 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           <input type="hidden" id="f-bypass-date" data-key="bypassDate" value="">
           <input type="hidden" id="f-bypass-by" data-key="bypassBy" value="">
         </div>
-        <div class="fields two" id="rm-sign-fields">
-          <div class="field"><label for="f-rm">Name</label>
-            <select id="f-rm" data-key="releaseManager">
-              <option value="">Select…</option>
-              <option>Maykon Gomes</option>
-              <option>Aurelio Neto</option>
-            </select>
-          </div>
-          <div class="field"><label for="f-mdate">Date</label><input id="f-mdate" data-key="managerDate" type="date"></div>
-          <div class="field"><label for="f-mdec">Decision</label>
-            <select id="f-mdec" data-key="managerDecision">
-              <option value="">Pending</option>
-              <option>APPROVED</option>
-              <option>CONDITIONAL RELEASE</option>
-              <option>APPROVED FOR BETA DEPLOYMENT</option>
-              <option>NO-GO</option>
-            </select>
-          </div>
-        </div>
+        <input type="hidden" id="f-mdate" data-key="managerDate" value="">
         <label class="field-label">Signature</label>
         <div class="sig-canvas-wrap"><canvas id="sig-manager" width="600" height="160"></canvas></div>
         <button type="button" class="btn ghost sm" id="clear-sig-manager">Clear Signature</button>
       </div>
     </div>
   </section>
-  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-5</p>
+  <section class="end-actions" id="end-actions">
+    <p class="end-actions-lead">After the Tester signs, send this report to the Release Manager in Teams, or generate the PDF.</p>
+    <div class="end-actions-row">
+      <button type="button" class="btn outline" id="btn-send-second">Send for Second Signature</button>
+      <button type="button" class="btn primary" id="btn-pdf-end">Generate PDF</button>
+    </div>
+  </section>
+  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-6</p>
 </main>
 
 
 <div class="share-sheet" id="share-sheet" hidden>
   <div class="share-card" role="dialog" aria-labelledby="share-title">
     <h3 id="share-title">Send for Second Signature</h3>
-    <p class="share-lead">Share this report with the Release Manager in Teams. The link keeps the form data in the browser address (nothing is uploaded to a server).</p>
+    <p class="share-lead">Tap <b>Send to Teams</b> to copy the link and open Teams. Then pick the person or chat. The report link should appear in the message. If it does not, paste it:</p>
+    <p class="share-howto" id="share-howto">Link copied. In Teams, tap the message box, press and hold, then Paste, and send.</p>
     <p class="share-len" id="share-len"></p>
     <p class="share-warn" id="share-warn" hidden></p>
     <div class="share-actions">
@@ -1032,10 +1070,11 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
 <div class="toast" id="toast" role="status"></div>
 <div id="pdf-root" aria-hidden="true"></div>
 
+
   <script>
 (function () {
   const STORE_KEY = 'icmpxs-test-procedure-1.9.28';
-  const FORM_VERSION = 'v2026.11.30-5';
+  const FORM_VERSION = 'v2026.11.30-6';
 
   const CASES = [
     {
@@ -1854,6 +1893,8 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     window.addEventListener('afterprint', () => { unmountReport(); });
     $('#btn-pdf').addEventListener('click', generatePDF);
     $('#btn-pdf-dock').addEventListener('click', generatePDF);
+    const pdfEnd = $('#btn-pdf-end');
+    if (pdfEnd) pdfEnd.addEventListener('click', generatePDF);
     $('#btn-expand').addEventListener('click', () => $$('#cases .tc').forEach(el => el.classList.remove('collapsed')));
     $('#clear-sig-tester').addEventListener('click', () => { if (!reviewMode) clearSig('sig-tester'); });
     $('#clear-sig-manager').addEventListener('click', () => { if (!isBypassOn()) clearSig('sig-manager'); });
@@ -2000,7 +2041,6 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           ) : (
           '<div class="r-sign">' +
             '<div class="r-role">Release Manager Signature</div>' +
-            '<div><b>' + escapeHtml(f.releaseManager || f.secondTester || '—') + '</b></div>' +
             '<div class="r-sigline">' + (mgrSig ? '<img src="' + mgrSig + '" alt="Release Manager signature">' : '<span class="r-blank">Signature</span>') + '</div>' +
             '<div>Date: ' + escapeHtml(fmtDate(f.managerDate)) + '</div>' +
             '<div>Decision: ' + escapeHtml(f.managerDecision || finalDecision) + '</div>' +
@@ -2235,7 +2275,12 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     }
   }
 
+  function ensureManagerDate() {
+    if (!isBypassOn() && !val('managerDate') && sigData('sig-manager')) val('managerDate', todayISO());
+  }
+
   async function generatePDF() {
+    ensureManagerDate();
     if (isBypassOn() && !String(val('bypassReason') || '').trim()) {
       toast('Enter a Bypass Reason before generating the PDF.');
       const r = $('#f-bypass-reason');
@@ -2623,7 +2668,9 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       const info = await buildShareLink();
       updateShareSheet(info);
       openShareSheet();
-      toast('Link ready.');
+      const copied = await copyLinkToClipboard(info.url);
+      markShareHowto(copied);
+      toast(copied ? 'Link copied. In Teams, tap the message box, press and hold, then Paste, and send.' : 'Link ready. Use Send to Teams, or paste if needed.');
     } catch (e) {
       console.error(e);
       toast('Could not build the share link. Use Download Report Data instead.');
@@ -2651,18 +2698,55 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     }, 700);
   }
 
+  function isAppleTouch() {
+    return /iPad|iPhone|iPod/i.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  async function copyLinkToClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && text) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function markShareHowto(copied) {
+    const el = $('#share-howto');
+    if (!el) return;
+    el.textContent = 'Link copied. In Teams, tap the message box, press and hold, then Paste, and send.';
+    el.classList.toggle('is-copied', !!copied);
+  }
+
+  function teamsShareUrls(link, msg) {
+    const q = 'href=' + encodeURIComponent(link) + '&msgText=' + encodeURIComponent(msg);
+    return {
+      https: 'https://teams.microsoft.com/share?' + q,
+      app: 'msteams://teams.microsoft.com/share?' + q
+    };
+  }
+
   async function sendToTeams() {
     if (!lastShare.url) return;
     const link = lastShare.url;
-    const msg = 'Digital Testing Sign-Off Report – please add the Release Manager signature.';
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(link);
-    } catch (e) {}
-    toast('Link copied — paste it in Teams if needed');
-    const share = 'https://teams.microsoft.com/share?href=' + encodeURIComponent(link) + '&msgText=' + encodeURIComponent(msg);
-    const used = share.length <= TEAMS_SHARE_MAX ? share : 'msteams://';
-    lastShare.teams = { share: share, used: used, shareLength: share.length };
+    const msg = 'Please add the Release Manager signature.';
+    const copied = await copyLinkToClipboard(link);
+    markShareHowto(copied);
+    const urls = teamsShareUrls(link, msg);
+    let used;
+    if (urls.https.length <= TEAMS_SHARE_MAX) {
+      // Official share URL prefills the link in the compose box; the sender picks the recipient.
+      // On iPad, the https share page is a desktop web experience and often stays in Safari,
+      // so open the equivalent msteams:// share URL to hand off to the Teams app.
+      used = isAppleTouch() ? urls.app : urls.https;
+    } else {
+      used = isAppleTouch() ? 'msteams://' : 'https://teams.microsoft.com/';
+    }
+    lastShare.teams = { share: urls.https, app: urls.app, used: used, shareLength: urls.https.length, copied: copied };
     if (window.__ICMPXS) window.__ICMPXS.lastTeams = lastShare.teams;
+    toast('Link copied. In Teams, tap the message box, press and hold, then Paste, and send.');
     openExternal(used);
   }
 
@@ -2746,10 +2830,6 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     });
     if (pads['sig-tester']) pads['sig-tester'].locked = true;
     if (pads['sig-manager']) pads['sig-manager'].locked = isBypassOn();
-    if (!val('releaseManager')) {
-      const other = otherTester(val('tester') || val('signoffTester'));
-      if (other) val('releaseManager', other);
-    }
     if (!val('managerDate')) val('managerDate', todayISO());
     syncBypassUI();
     const box = $('#sig-box-second');
@@ -2889,6 +2969,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     ctx.stroke();
     pad.hasInk = true;
     pad.data = pad.canvas.toDataURL('image/png');
+    if (id === 'sig-manager') ensureManagerDate();
     autoSave();
     return true;
   }
