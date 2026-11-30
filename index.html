@@ -739,6 +739,21 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   .bypass-row { break-inside: avoid; }
 }
 
+.link-quiet {
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.link-quiet:hover { color: var(--ink); }
+
   </style>
 </head>
 <body>
@@ -765,9 +780,9 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   <section class="hero">
     <div class="hero-row">
       <div>
-        <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, tap <b>Send for Second Signature</b> to share by Outlook or Teams. Tap <b>Generate PDF</b> to save the report.</p>
+        <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, tap <b>Send for Second Signature</b> to share in Teams. Tap <b>Generate PDF</b> to save the report.</p>
         <div class="saved" id="saved-msg"></div>
-        <p class="ver-stamp">v2026.11.30-4</p>
+        <p class="ver-stamp">v2026.11.30-5</p>
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="btn-save">Save Progress</button>
@@ -775,7 +790,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         <button type="button" class="btn dark" id="btn-clear">Clear Form</button>
         <button type="button" class="btn primary" id="btn-pdf">Generate PDF</button>
         <button type="button" class="btn outline" id="btn-send-second">Send for Second Signature</button>
-        <button type="button" class="btn ghost" id="btn-load-data">Load Report Data</button>
+        <button type="button" class="link-quiet" id="btn-load-data">Load Report Data</button>
         <input type="file" id="file-load-data" accept=".signoff,.json,application/json" hidden>
         <label class="pdf-opt">
           <input type="checkbox" class="js-include-notes" id="include-notes" data-key="includeReleaseNotes" checked>
@@ -981,18 +996,17 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       </div>
     </div>
   </section>
-  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-4</p>
+  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-5</p>
 </main>
 
 
 <div class="share-sheet" id="share-sheet" hidden>
   <div class="share-card" role="dialog" aria-labelledby="share-title">
     <h3 id="share-title">Send for Second Signature</h3>
-    <p class="share-lead">Share this report with the Release Manager through Outlook or Teams. The link keeps the form data in the browser address (nothing is uploaded to a server).</p>
+    <p class="share-lead">Share this report with the Release Manager in Teams. The link keeps the form data in the browser address (nothing is uploaded to a server).</p>
     <p class="share-len" id="share-len"></p>
     <p class="share-warn" id="share-warn" hidden></p>
     <div class="share-actions">
-      <button type="button" class="btn btn-outlook" id="btn-email-outlook">Email (Outlook)</button>
       <button type="button" class="btn btn-teams" id="btn-send-teams">
         <svg class="teams-logo" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false">
           <circle cx="8.2" cy="9.1" r="3.15" fill="#fff"/>
@@ -1001,9 +1015,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         </svg>
         <span>Send to Teams</span>
       </button>
-      <button type="button" class="btn ghost" id="btn-copy-link">Copy Link</button>
-      <button type="button" class="btn ghost" id="btn-share-ios" hidden>Share…</button>
-      <button type="button" class="btn outline" id="btn-download-data">Download Report Data</button>
+      <button type="button" class="btn outline" id="btn-download-data" hidden>Download Report Data</button>
     </div>
     <button type="button" class="btn ghost share-close" id="btn-share-close">Close</button>
   </div>
@@ -1023,7 +1035,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   <script>
 (function () {
   const STORE_KEY = 'icmpxs-test-procedure-1.9.28';
-  const FORM_VERSION = 'v2026.11.30-4';
+  const FORM_VERSION = 'v2026.11.30-5';
 
   const CASES = [
     {
@@ -2542,18 +2554,22 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   function updateShareSheet(info) {
     const lenEl = $('#share-len');
     const warn = $('#share-warn');
-    if (lenEl) lenEl.textContent = 'Link length: ' + info.length.toLocaleString('en-US') + ' characters.';
+    const dl = $('#btn-download-data');
+    const long = !!(info && info.length > LINK_WARN_CHARS);
+    if (lenEl) {
+      lenEl.hidden = !long;
+      lenEl.textContent = long ? ('Link length: ' + info.length.toLocaleString('en-US') + ' characters.') : '';
+    }
     if (warn) {
-      if (info.length > LINK_WARN_CHARS) {
+      if (long) {
         warn.hidden = false;
-        warn.textContent = 'This link is long (' + info.length.toLocaleString('en-US') + ' characters). Outlook or Teams may truncate it. Use Copy Link, or Download Report Data and send the file.';
+        warn.textContent = 'This link is long (' + info.length.toLocaleString('en-US') + ' characters) and may not fit in a Teams message. Download Report Data and send the file instead.';
       } else {
         warn.hidden = true;
         warn.textContent = '';
       }
     }
-    const ios = $('#btn-share-ios');
-    if (ios) ios.hidden = !(navigator.share);
+    if (dl) dl.hidden = !long;
   }
 
   function openShareSheet() {
