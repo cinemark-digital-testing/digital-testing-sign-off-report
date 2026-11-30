@@ -875,11 +875,60 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
 .link-quiet:hover { color: var(--ink); }
 
 .approval-score {
-  margin: 8px 0 0;
-  font-size: 13px;
-  font-weight: 700;
+  margin: 10px 0 0;
+  padding: 12px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.approval-score-rate {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.approval-score-rate strong {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin-left: 6px;
+}
+.approval-score-rate.is-high strong { color: var(--green); }
+.approval-score-rate.is-mid strong { color: var(--amber); }
+.approval-score-rate.is-low strong { color: var(--danger); }
+.approval-score-detail {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.approval-score-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.approval-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #d5dbe3;
+  background: #eef0f2;
+  color: #5c6570;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.4;
-  color: #3b4250;
+}
+.approval-chip.is-met {
+  background: var(--green-bg);
+  border-color: #86ccb2;
+  color: #0e6848;
 }
 .approval-alert {
   margin: 8px 0 0;
@@ -925,7 +974,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       <div>
         <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, scroll to the bottom and tap <b>Send for Second Signature</b> to share in Teams. <b>Generate PDF</b> is available after the Release Manager signs, or if you bypass with a reason.</p>
         <div class="saved" id="saved-msg"></div>
-        <p class="ver-stamp">v2026.11.30-10</p>
+        <p class="ver-stamp">v2026.11.30-11</p>
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="btn-print">Print</button>
@@ -1073,7 +1122,15 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           <option>APPROVED FOR BETA DEPLOYMENT</option>
           <option>NO-GO</option>
         </select>
-        <p class="approval-score" id="approval-score">Pass rate: 0% (0 of 0 applicable, excluding N/A). Approved needs ≥80%; Approved for Beta Deployment needs ≥50%.</p>
+        <div class="approval-score" id="approval-score">
+          <div class="approval-score-rate">Pass rate <strong>0%</strong></div>
+          <div class="approval-score-detail">0 of 0 applicable (N/A excluded)</div>
+          <div class="approval-score-chips">
+            <span class="approval-chip">Approved ≥ 80%</span>
+            <span class="approval-chip">Beta Deployment ≥ 50%</span>
+            <span class="approval-chip is-met">Conditional Release: no minimum</span>
+          </div>
+        </div>
         <p class="approval-alert" id="approval-alert" hidden role="alert"></p>
       </div>
     </div>
@@ -1092,7 +1149,15 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
               <option>APPROVED FOR BETA DEPLOYMENT</option>
               <option>NO-GO</option>
             </select>
-            <p class="approval-score">Pass rate: 0% (0 of 0 applicable, excluding N/A). Approved needs ≥80%; Approved for Beta Deployment needs ≥50%.</p>
+          </div>
+        </div>
+        <div class="approval-score">
+          <div class="approval-score-rate">Pass rate <strong>0%</strong></div>
+          <div class="approval-score-detail">0 of 0 applicable (N/A excluded)</div>
+          <div class="approval-score-chips">
+            <span class="approval-chip">Approved ≥ 80%</span>
+            <span class="approval-chip">Beta Deployment ≥ 50%</span>
+            <span class="approval-chip is-met">Conditional Release: no minimum</span>
           </div>
         </div>
         <label class="field-label">Signature</label>
@@ -1130,7 +1195,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     </div>
     <p class="pdf-lock-msg" id="pdf-lock-msg-end" hidden></p>
   </section>
-  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-10</p>
+  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-11</p>
 </main>
 
 
@@ -1172,7 +1237,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   <script>
 (function () {
   const STORE_KEY = 'icmpxs-test-procedure-1.9.28';
-  const FORM_VERSION = 'v2026.11.30-10';
+  const FORM_VERSION = 'v2026.11.30-11';
 
   const CASES = [
     {
@@ -1635,11 +1700,42 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     return '';
   }
 
-  function approvalScoreText(s) {
-    const ratePart = s.applicable
-      ? ('Pass rate: ' + s.rate + '% (' + s.pass + ' of ' + s.applicable + ' applicable, excluding N/A)')
-      : 'Pass rate: 0% (no applicable cases; N/A/Skipped excluded)';
-    return ratePart + '. Approved needs ≥80%; Approved for Beta Deployment needs ≥50%.';
+  function approvalChip(met, label) {
+    return '<span class="approval-chip' + (met ? ' is-met' : '') + '">' + label + '</span>';
+  }
+
+  function approvalScoreHTML(s) {
+    const rate = s.applicable ? s.rate : 0;
+    const tone = rate >= APPROVE_MIN ? 'is-high' : rate >= BETA_MIN ? 'is-mid' : 'is-low';
+    const detail = s.applicable
+      ? (s.pass + ' of ' + s.applicable + ' applicable (N/A excluded)')
+      : 'No applicable cases (N/A excluded)';
+    return '<div class="approval-score-rate ' + tone + '">Pass rate <strong>' + rate + '%</strong></div>' +
+      '<div class="approval-score-detail">' + detail + '</div>' +
+      '<div class="approval-score-chips">' +
+        approvalChip(rate >= APPROVE_MIN, 'Approved ≥ 80%') +
+        approvalChip(rate >= BETA_MIN, 'Beta Deployment ≥ 50%') +
+        approvalChip(true, 'Conditional Release: no minimum') +
+      '</div>';
+  }
+
+  function reportPassBox(summary) {
+    const applicable = summary.applicable != null ? summary.applicable : summary.total;
+    const rate = applicable ? summary.rate : 0;
+    const detail = applicable
+      ? (summary.pass + ' of ' + applicable + ' applicable (N/A excluded)')
+      : 'No applicable cases (N/A excluded)';
+    function chip(met, label) {
+      return '<span class="r-chip' + (met ? ' met' : '') + '">' + label + '</span>';
+    }
+    return '<div class="r-pass-box avoid-break">' +
+      '<div class="r-pass-rate">Pass rate <b>' + rate + '%</b></div>' +
+      '<div class="r-pass-detail">' + detail + '</div>' +
+      '<div class="r-pass-chips">' +
+        chip(rate >= APPROVE_MIN, 'Approved ≥ 80%') +
+        chip(rate >= BETA_MIN, 'Beta Deployment ≥ 50%') +
+        chip(true, 'Conditional Release: no minimum') +
+      '</div></div>';
   }
 
   function showApprovalAlert(msg) {
@@ -1654,7 +1750,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
 
   function syncApprovalUI(summary) {
     const s = summary || passScore();
-    $$('.approval-score').forEach(el => { el.textContent = approvalScoreText(s); });
+    $$('.approval-score').forEach(el => { el.innerHTML = approvalScoreHTML(s); });
     let alertMsg = '';
     ['#f-final', '#f-tdec'].forEach(sel => {
       const el = $(sel);
@@ -2193,7 +2289,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           '<tr><td>N/A</td><td>' + (summary.na || 0) + '</td></tr>' +
           '<tr><td>In Progress</td><td>' + summary.inprog + '</td></tr>' +
           '<tr><td>Applicable Cases (excluding N/A / Skipped)</td><td>' + (summary.applicable != null ? summary.applicable : summary.total) + '</td></tr>' +
-          '<tr><td>Pass Rate</td><td>' + summary.rate + '% (' + summary.pass + ' of ' + (summary.applicable != null ? summary.applicable : summary.total) + ' applicable, excluding N/A). Approved requires ≥80%; Approved for Beta Deployment requires ≥50%; Conditional Release has no minimum.</td></tr>' +
+          '<tr><td>Pass Rate</td><td>' + summary.rate + '% (' + summary.pass + ' of ' + (summary.applicable != null ? summary.applicable : summary.total) + ' applicable, N/A excluded)</td></tr>' +
         '</tbody></table>' +
         '<div class="avoid-break">' +
         '<h2 class="r-h2 red">Critical Issues Log</h2>' +
@@ -2202,7 +2298,8 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         '<h2 class="r-h2">Testing Notes &amp; Observations</h2>' +
         '<div class="r-notes">' + (f.notes ? escapeHtml(f.notes).replace(/\n/g, '<br>') : '—') + '</div>' +
         '<h2 class="r-h2">Sign-Off Approval</h2>' +
-        '<p class="r-criteria">Pass rate: ' + summary.rate + '% (' + summary.pass + ' of ' + (summary.applicable != null ? summary.applicable : summary.total) + ' applicable, excluding N/A). Approved requires ≥80%; Approved for Beta Deployment requires ≥50%; Conditional Release has no minimum. Criteria: All CRITICAL pass, no open blockers. System recommendation: <b style="color:' + recColor + '">' + escapeHtml(summary.decision) + '</b>. ' + escapeHtml(summary.why) + '</p>' +
+        reportPassBox(summary) +
+        '<p class="r-criteria">Criteria: All CRITICAL pass, no open blockers. System recommendation: <b style="color:' + recColor + '">' + escapeHtml(summary.decision) + '</b>. ' + escapeHtml(summary.why) + '</p>' +
         '<div class="r-sign-grid avoid-break">' +
           '<div class="r-sign">' +
             '<div class="r-role">Tester Signature</div>' +
@@ -2284,7 +2381,14 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       .r-table th { background: #111; color: #fff; text-align: left; padding: 6px 8px; font-size: 9px; letter-spacing: 0; font-weight: 700; }
       .r-table td { border: 1px solid #d8dbe0; padding: 5px 6px; vertical-align: top; }
       .r-notes { margin: 0 16px 8px; min-height: 36px; border: 1px solid #d8dbe0; padding: 8px; font-size: 10.5px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
-      .r-criteria { margin: 0 16px 8px; font-size: 10px; color: #444; overflow-wrap: anywhere; }
+      .r-pass-box { margin: 0 16px 10px; padding: 10px 12px; background: #f6f7f9; border: 1px solid #d8dbe0; border-radius: 6px; }
+      .r-pass-rate { font-size: 13px; font-weight: 400; line-height: 1.5; color: #1b1d21; }
+      .r-pass-rate b { font-size: 16px; font-weight: 800; margin-left: 4px; }
+      .r-pass-detail { font-size: 10px; font-weight: 400; line-height: 1.5; color: #555; margin: 2px 0 8px; }
+      .r-pass-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .r-chip { display: inline-block; font-size: 9px; font-weight: 600; line-height: 1.4; padding: 3px 7px; border-radius: 10px; border: 1px solid #d5dbe3; background: #eef0f2; color: #555; }
+      .r-chip.met { background: #e7f6f0; border-color: #86ccb2; color: #0e6848; }
+      .r-criteria { margin: 8px 16px 10px; font-size: 10px; line-height: 1.5; color: #444; overflow-wrap: anywhere; }
       .r-sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px 10px; }
       .r-sign { border: 1px solid #d8dbe0; border-radius: 6px; padding: 8px 10px; font-size: 10px; }
       .r-role { font-size: 9px; letter-spacing: 0; color: #667; font-weight: 800; margin-bottom: 2px; }
