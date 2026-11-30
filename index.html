@@ -794,7 +794,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   gap: 10px;
 }
 .end-actions-row .btn {
-  flex: 1 1 16rem;
+  flex: 1 1 9.5rem;
   min-height: 52px;
   font-size: 17px;
   font-weight: 800;
@@ -865,7 +865,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       <div>
         <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, scroll to the bottom and tap <b>Send for Second Signature</b> to share in Teams. <b>Generate PDF</b> is available after the Release Manager signs, or if you bypass with a reason.</p>
         <div class="saved" id="saved-msg"></div>
-        <p class="ver-stamp">v2026.11.30-8</p>
+        <p class="ver-stamp">v2026.11.30-9</p>
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="btn-print">Print</button>
@@ -1059,14 +1059,15 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     </div>
   </section>
   <section class="end-actions" id="end-actions">
-    <p class="end-actions-lead">After the Tester signs, tap <b>Send for Second Signature</b> to share with the Release Manager in Teams. Generate PDF is available only after the Release Manager signs, or if you bypass with a reason.</p>
+    <p class="end-actions-lead">After the Tester signs, tap <b>Send for Second Signature</b> to share with the Release Manager in Teams. <b>Print</b> and <b>Generate PDF</b> are available only after the Release Manager signs, or if you bypass with a reason.</p>
     <div class="end-actions-row">
       <button type="button" class="btn outline" id="btn-send-second">Send for Second Signature</button>
+      <button type="button" class="btn ghost" id="btn-print-end">Print</button>
       <button type="button" class="btn primary" id="btn-pdf-end">Generate PDF</button>
     </div>
     <p class="pdf-lock-msg" id="pdf-lock-msg-end" hidden></p>
   </section>
-  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-8</p>
+  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-9</p>
 </main>
 
 
@@ -1108,7 +1109,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   <script>
 (function () {
   const STORE_KEY = 'icmpxs-test-procedure-1.9.28';
-  const FORM_VERSION = 'v2026.11.30-8';
+  const FORM_VERSION = 'v2026.11.30-9';
 
   const CASES = [
     {
@@ -1929,7 +1930,10 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     const saveDock = $('#btn-save-dock');
     if (saveDock) saveDock.addEventListener('click', () => { autoSave(); toast('Progress saved on this iPad.'); });
     $('#btn-clear').addEventListener('click', resetAll);
-    $('#btn-print').addEventListener('click', onPrint);
+    const printBtn = $('#btn-print');
+    if (printBtn) printBtn.addEventListener('click', onPrint);
+    const printEnd = $('#btn-print-end');
+    if (printEnd) printEnd.addEventListener('click', onPrint);
     window.addEventListener('beforeprint', () => {
       if (!pdfGate().ok) return;
       if (!document.body.classList.contains('printing-report')) preparePrintReport();
@@ -2354,7 +2358,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   function syncPdfLock() {
     const gate = pdfGate();
     document.body.classList.toggle('pdf-locked', !gate.ok);
-    ['#btn-pdf', '#btn-pdf-dock', '#btn-pdf-end', '#btn-print'].forEach(sel => {
+    ['#btn-pdf', '#btn-pdf-dock', '#btn-pdf-end', '#btn-print', '#btn-print-end'].forEach(sel => {
       const b = $(sel);
       if (!b) return;
       b.classList.toggle('is-locked', !gate.ok);
