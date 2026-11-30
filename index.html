@@ -149,6 +149,38 @@ img { max-width: 100%; height: auto; border: 0; }
 .btn.ghost { background: #eceef1; color: #222; }
 .btn.outline { background: #fff; border: 1.5px solid var(--line); }
 .btn.sm { padding: 8px 12px; min-height: 40px; font-size: 14px; }
+.btn.is-locked,
+.btn[aria-disabled="true"] {
+  opacity: .48;
+  cursor: not-allowed;
+  filter: grayscale(.2);
+  box-shadow: none;
+}
+.btn.is-locked:hover,
+.btn.is-locked:active,
+.btn[aria-disabled="true"]:hover,
+.btn[aria-disabled="true"]:active {
+  transform: none;
+  filter: grayscale(.2);
+  background: inherit;
+}
+.btn.primary.is-locked:hover,
+.btn.primary[aria-disabled="true"]:hover {
+  background: var(--red);
+}
+.pdf-lock-msg {
+  flex: 1 1 100%;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: #fff6e5;
+  border: 1.5px solid #e8c48a;
+  border-radius: 12px;
+  color: #8a4b00;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pdf-lock-msg[hidden] { display: none !important; }
 .saved {
   font-size: 12px;
   color: var(--muted);
@@ -770,6 +802,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
 }
 @media print {
   .end-actions { display: none !important; }
+  .pdf-lock-msg { display: none !important; }
 }
 
 .share-howto {
@@ -830,9 +863,9 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   <section class="hero">
     <div class="hero-row">
       <div>
-        <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, scroll to the bottom and tap <b>Send for Second Signature</b> to share in Teams. Tap <b>Generate PDF</b> to save the report.</p>
+        <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, scroll to the bottom and tap <b>Send for Second Signature</b> to share in Teams. <b>Generate PDF</b> is available after the Release Manager signs, or if you bypass with a reason.</p>
         <div class="saved" id="saved-msg"></div>
-        <p class="ver-stamp">v2026.11.30-6</p>
+        <p class="ver-stamp">v2026.11.30-7</p>
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="btn-save">Save Progress</button>
@@ -845,6 +878,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           <input type="checkbox" class="js-include-notes" id="include-notes" data-key="includeReleaseNotes" checked>
           <span>Include Release Notes in PDF</span>
         </label>
+        <p class="pdf-lock-msg" id="pdf-lock-msg-hero" hidden></p>
       </div>
     </div>
   </section>
@@ -1028,13 +1062,14 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     </div>
   </section>
   <section class="end-actions" id="end-actions">
-    <p class="end-actions-lead">After the Tester signs, send this report to the Release Manager in Teams, or generate the PDF.</p>
+    <p class="end-actions-lead">After the Tester signs, tap <b>Send for Second Signature</b> to share with the Release Manager in Teams. Generate PDF is available only after the Release Manager signs, or if you bypass with a reason.</p>
     <div class="end-actions-row">
       <button type="button" class="btn outline" id="btn-send-second">Send for Second Signature</button>
       <button type="button" class="btn primary" id="btn-pdf-end">Generate PDF</button>
     </div>
+    <p class="pdf-lock-msg" id="pdf-lock-msg-end" hidden></p>
   </section>
-  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-6</p>
+  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-7</p>
 </main>
 
 
@@ -1075,7 +1110,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   <script>
 (function () {
   const STORE_KEY = 'icmpxs-test-procedure-1.9.28';
-  const FORM_VERSION = 'v2026.11.30-6';
+  const FORM_VERSION = 'v2026.11.30-7';
 
   const CASES = [
     {
@@ -1599,6 +1634,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         el.textContent = 'Saved automatically on this iPad at ' + t + '.';
       }
     } catch (e) { /* storage full or private mode */ }
+    syncPdfLock();
   }
 
   function loadSaved() {
@@ -1808,6 +1844,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         pad.ctx.drawImage(img, 0, 0, w, h);
         pad.hasInk = true;
         pad.data = dataUrl;
+        syncPdfLock();
         resolve(true);
       };
       img.onerror = () => resolve(false);
@@ -1881,6 +1918,9 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     });
     document.addEventListener('input', ev => {
       if (ev.target.matches('[data-key], [data-iss], textarea[id^="issue-"], input[id^="init-"]')) {
+        if (ev.target.dataset && (ev.target.dataset.key === 'bypassReason' || ev.target.dataset.key === 'bypassManager')) {
+          syncPdfLock();
+        }
         clearTimeout(bind._tm);
         bind._tm = setTimeout(() => { collectIssueLogFromDom(); calc(); autoSave(); }, 350);
       }
@@ -1889,8 +1929,11 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     $('#btn-save').addEventListener('click', () => { autoSave(); toast('Progress saved on this iPad.'); });
     $('#btn-save-dock') && $('#btn-save-dock').addEventListener('click', () => { autoSave(); toast('Progress saved on this iPad.'); });
     $('#btn-clear').addEventListener('click', resetAll);
-    $('#btn-print').addEventListener('click', () => { autoSave(); preparePrintReport(); window.print(); });
-    window.addEventListener('beforeprint', () => { if (!document.body.classList.contains('printing-report')) preparePrintReport(); });
+    $('#btn-print').addEventListener('click', onPrint);
+    window.addEventListener('beforeprint', () => {
+      if (!pdfGate().ok) return;
+      if (!document.body.classList.contains('printing-report')) preparePrintReport();
+    });
     window.addEventListener('afterprint', () => { unmountReport(); });
     $('#btn-pdf').addEventListener('click', generatePDF);
     $('#btn-pdf-dock').addEventListener('click', generatePDF);
@@ -2280,14 +2323,73 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     if (!isBypassOn() && !val('managerDate') && sigData('sig-manager')) val('managerDate', todayISO());
   }
 
-  async function generatePDF() {
-    ensureManagerDate();
-    if (isBypassOn() && !String(val('bypassReason') || '').trim()) {
-      toast('Enter a Bypass Reason before generating the PDF.');
-      const r = $('#f-bypass-reason');
-      if (r) { r.focus(); r.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-      return;
+  const PDF_LOCK_MSG = 'Release Manager signature or bypass (with reason) required before generating the PDF';
+  const PDF_TESTER_MSG = 'The Tester must sign before generating the PDF.';
+
+  function pdfGate() {
+    const testerOk = !!sigData('sig-tester');
+    const rmOk = !!sigData('sig-manager') || (isBypassOn() && !!String(val('bypassReason') || '').trim());
+    const ok = !!(testerOk && rmOk);
+    let message = '';
+    let scrollTo = '#sig-box-second';
+    if (!testerOk) {
+      message = PDF_TESTER_MSG;
+      scrollTo = '#sig-box-tester';
+    } else if (!rmOk) {
+      message = PDF_LOCK_MSG;
+      scrollTo = isBypassOn() ? '#f-bypass-reason' : '#sig-box-second';
     }
+    return { ok: ok, message: message, scrollTo: scrollTo, testerOk: testerOk, rmOk: rmOk };
+  }
+
+  function scrollToPdfGate(gate) {
+    const el = $((gate && gate.scrollTo) || '#sig-box-second');
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (typeof el.focus === 'function' && el.matches && el.matches('input, textarea, select')) {
+      try { el.focus(); } catch (e) {}
+    }
+  }
+
+  function syncPdfLock() {
+    const gate = pdfGate();
+    document.body.classList.toggle('pdf-locked', !gate.ok);
+    ['#btn-pdf', '#btn-pdf-dock', '#btn-pdf-end', '#btn-print'].forEach(sel => {
+      const b = $(sel);
+      if (!b) return;
+      b.classList.toggle('is-locked', !gate.ok);
+      b.setAttribute('aria-disabled', gate.ok ? 'false' : 'true');
+    });
+    $$('.pdf-lock-msg').forEach(el => {
+      if (gate.ok) {
+        el.hidden = true;
+        el.textContent = '';
+      } else {
+        el.hidden = false;
+        el.textContent = gate.message;
+      }
+    });
+    return gate;
+  }
+
+  function assertPdfAllowed() {
+    const gate = syncPdfLock();
+    if (gate.ok) return true;
+    toast(gate.message);
+    scrollToPdfGate(gate);
+    return false;
+  }
+
+  function onPrint() {
+    if (!assertPdfAllowed()) return;
+    autoSave();
+    preparePrintReport();
+    window.print();
+  }
+
+  async function generatePDF() {
+    if (!assertPdfAllowed()) return;
+    ensureManagerDate();
     autoSave();
     toast('Generating PDF…');
     const filename = pdfFilename();
@@ -2569,7 +2671,9 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       if (by && !String(by.value || '').trim()) by.value = tester;
       if (dt && !dt.value) dt.value = todayISO();
     }
+    syncPdfLock();
   }
+
 
   async function buildSharePack() {
     if (!val('testerDate')) val('testerDate', todayISO());
@@ -2974,7 +3078,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     autoSave();
     return true;
   }
-  window.__ICMPXS = { generatePDF, calc, payload, autoSave, loadSaved, CASES, state, KNOWN_ISSUES, buildReport, clearSig, restoreSig, stampSignature, applyTesterDependentFields, initialsFor, normalizeTester, syncIncludeNotesClass, preparePrintReport, unmountReport, FORM_VERSION, pdfFilename, ensureHtml2Pdf, buildShareLink, ingestSharePack, enterReviewMode, isBypassOn, syncBypassUI, get lastShare() { return lastShare; }, get reviewMode() { return reviewMode; }, get shareMeta() { return shareMeta; } };
+  window.__ICMPXS = { generatePDF, calc, payload, autoSave, loadSaved, CASES, state, KNOWN_ISSUES, buildReport, clearSig, restoreSig, stampSignature, applyTesterDependentFields, initialsFor, normalizeTester, syncIncludeNotesClass, preparePrintReport, unmountReport, FORM_VERSION, pdfFilename, ensureHtml2Pdf, buildShareLink, ingestSharePack, enterReviewMode, isBypassOn, syncBypassUI, pdfGate, syncPdfLock, assertPdfAllowed, get lastShare() { return lastShare; }, get reviewMode() { return reviewMode; }, get shareMeta() { return shareMeta; } };
 
   function applyInitDefaults(savedFields) {
     if (!val('version')) val('version', '1.9.28');
@@ -3004,6 +3108,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     const savedFields = (function(){ try { return (JSON.parse(localStorage.getItem(STORE_KEY)||'{}').fields)||{}; } catch(e){ return {}; } })();
     applyInitDefaults(savedFields);
     calc();
+    syncPdfLock();
   }
 
   function init() {
@@ -3016,7 +3121,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     if (token) {
       maybeLoadFromHash().then(ok => {
         if (!ok) finishPersonalLoad();
-        else applyInitDefaults((collectFields() || {}));
+        else { applyInitDefaults((collectFields() || {})); syncPdfLock(); }
       }).catch(err => {
         console.error(err);
         finishPersonalLoad();
