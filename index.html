@@ -572,6 +572,173 @@ select {
   body.printing-report #pdf-document { width: 100% !important; max-width: none !important; }
 }
 
+.review-banner {
+  display: none;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1a1b3a 0%, #16162a 100%);
+  color: #fff;
+  border: 1.5px solid #5B5FC7;
+  box-shadow: 0 8px 24px rgba(91, 95, 199, .18);
+}
+body.review-mode .review-banner { display: block; }
+.review-banner-in strong { display: block; font-size: 16px; line-height: 1.35; font-weight: 800; }
+.review-banner-sub { margin: 6px 0 0; font-size: 13px; opacity: .85; }
+.review-banner-sub.warn { color: #ffd7a8; }
+body.review-mode .review-lock {
+  opacity: .96;
+}
+body.review-mode .review-lock input,
+body.review-mode .review-lock select,
+body.review-mode .review-lock textarea,
+body.review-mode .review-lock button {
+  pointer-events: none;
+  background: #f3f4f6;
+}
+body.review-mode .review-lock #sig-tester,
+body.review-mode .review-lock .sig-canvas-wrap { cursor: default; pointer-events: none; }
+body.review-mode #clear-sig-tester,
+body.review-mode #btn-send-second { display: none !important; }
+body.review-mode .sig-box-second {
+  border-color: #5B5FC7;
+  box-shadow: 0 0 0 3px rgba(91, 95, 199, .18);
+  background: #fff;
+}
+
+.share-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(12,12,13,.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 16px calc(16px + var(--safe-bottom));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.share-sheet[hidden] { display: none !important; }
+.share-card {
+  width: min(560px, 100%);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 22px 20px 16px;
+  box-shadow: 0 16px 48px rgba(0,0,0,.28);
+}
+.share-card h3 { margin: 0 0 8px; font-size: 20px; }
+.share-lead { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.share-len { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #333; }
+.share-warn { margin: 0 0 12px; font-size: 13px; color: #8a4b00; background: #fff6e5; border-radius: 10px; padding: 8px 10px; }
+.share-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+.share-close { width: 100%; margin-top: 4px; }
+
+.btn-outlook,
+.btn-teams {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 14px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-outlook {
+  background: #0078D4;
+  box-shadow: 0 2px 10px rgba(0, 120, 212, .28);
+}
+.btn-outlook:hover { background: #106EBE; }
+.btn-outlook:active { transform: scale(.98); background: #0C63A8; }
+
+.btn-teams {
+  background: linear-gradient(180deg, #7B83EB 0%, #5B5FC7 52%, #6264A7 100%);
+  box-shadow: 0 3px 12px rgba(91, 95, 199, .38);
+}
+.btn-teams:hover {
+  background: linear-gradient(180deg, #8B91F0 0%, #6A6ED1 52%, #6B6DB3 100%);
+}
+.btn-teams:active {
+  transform: scale(.98);
+  filter: brightness(.94);
+  box-shadow: 0 1px 6px rgba(91, 95, 199, .32);
+}
+.btn-teams .teams-logo {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  display: block;
+}
+.btn-teams span { line-height: 1; }
+
+@media print {
+  .share-sheet,
+  .review-banner,
+  .btn-teams,
+  .btn-outlook,
+  #file-load-data,
+  #btn-send-second,
+  #btn-load-data { display: none !important; }
+}
+
+.bypass-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: flex-end;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background: #f4f5fb;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+.bypass-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  flex: 1 1 16rem;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bypass-toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: #5B5FC7;
+  flex: 0 0 auto;
+}
+.bypass-reason-field { flex: 1 1 16rem; margin: 0; }
+body.bypass-on .bypass-reason-field input {
+  border-color: #b86a00;
+  background: #fffdf6;
+}
+body.bypass-on #rm-sign-fields,
+body.bypass-on #sig-box-second .sig-canvas-wrap,
+body.bypass-on #clear-sig-manager {
+  opacity: .45;
+  pointer-events: none;
+}
+body.bypass-on #btn-send-second { display: none !important; }
+body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
+@media print {
+  .bypass-row { break-inside: avoid; }
+}
+
   </style>
 </head>
 <body>
@@ -589,18 +756,27 @@ select {
 </header>
 
 <main class="app">
+  <div class="review-banner" id="review-banner" hidden role="status">
+    <div class="review-banner-in">
+      <strong>Signed by <span id="review-by">—</span> on <span id="review-date">—</span> — add the Release Manager signature</strong>
+      <p class="review-banner-sub" id="review-hash-msg"></p>
+    </div>
+  </div>
   <section class="hero">
     <div class="hero-row">
       <div>
-        <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. Tap <b>Generate PDF</b> to save or share the report.</p>
+        <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, tap <b>Send for Second Signature</b> to share by Outlook or Teams. Tap <b>Generate PDF</b> to save the report.</p>
         <div class="saved" id="saved-msg"></div>
-        <p class="ver-stamp">v2026.11.30-3</p>
+        <p class="ver-stamp">v2026.11.30-4</p>
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="btn-save">Save Progress</button>
         <button type="button" class="btn ghost" id="btn-print">Print</button>
         <button type="button" class="btn dark" id="btn-clear">Clear Form</button>
         <button type="button" class="btn primary" id="btn-pdf">Generate PDF</button>
+        <button type="button" class="btn outline" id="btn-send-second">Send for Second Signature</button>
+        <button type="button" class="btn ghost" id="btn-load-data">Load Report Data</button>
+        <input type="file" id="file-load-data" accept=".signoff,.json,application/json" hidden>
         <label class="pdf-opt">
           <input type="checkbox" class="js-include-notes" id="include-notes" data-key="includeReleaseNotes" checked>
           <span>Include Release Notes in PDF</span>
@@ -609,14 +785,14 @@ select {
     </div>
   </section>
 
-  <section class="metrics" aria-label="Summary">
+  <section class="metrics review-lock" aria-label="Summary">
     <div class="metric"><b id="m-total">10</b><span>Test Cases</span></div>
     <div class="metric"><b id="m-pass">0</b><span>Passed</span></div>
     <div class="metric"><b id="m-fail">0</b><span>Failed</span></div>
     <div class="metric"><b id="m-rate">0%</b><span>Pass Rate</span></div>
   </section>
 
-  <section class="card">
+  <section class="card review-lock">
     <h2><span class="dot"></span> Report Details</h2>
     <div class="fields">
       <div class="field"><label for="f-version">Version</label><input id="f-version" data-key="version" type="text" value="1.9.28"></div>
@@ -640,7 +816,7 @@ select {
     </div>
   </section>
 
-  <details class="ref">
+  <details class="ref review-lock">
     <summary>Release Notes, Known Issues &amp; Beta Deployment Actions (Reference)</summary>
     <div class="ref-body" id="ref-body">
       <h3>Release Notes: SP4K Family 1.9.28 — Service release, 30 Oct 2026</h3>
@@ -691,13 +867,13 @@ select {
     </div>
   </details>
 
-  <div class="toolbar">
+  <div class="toolbar review-lock">
     <h2 style="margin:0;font-size:18px">Test Cases</h2>
     <button type="button" class="btn outline sm" id="btn-expand" hidden>Expand All</button>
   </div>
-  <div id="cases"></div>
+  <div id="cases" class="review-lock"></div>
 
-  <section class="card">
+  <section class="card review-lock">
     <h2><span class="dot"></span> Test Execution Summary</h2>
     <div class="fields" style="grid-template-columns:repeat(4,1fr)">
       <div class="metric" style="margin:0"><b id="sum-total">10</b><span>Total Test Cases</span></div>
@@ -711,14 +887,14 @@ select {
     <p class="criteria" style="margin:12px 0 0">Formula / Criteria: All CRITICAL pass, Pass Rate ≥80%, No open blockers.</p>
   </section>
 
-  <section class="card">
+  <section class="card review-lock">
     <h2><span class="dot" style="background:#c81d25"></span> Critical Issues Log</h2>
     <p style="margin:0 0 10px;color:#5c6570;font-size:14px">The four known issues for version 1.9.28 are pre-listed for you to update. Add or remove rows as the test proceeds.</p>
     <div id="issue-log"></div>
     <button type="button" class="btn outline" id="btn-add-issue">+ Add Issue</button>
   </section>
 
-  <section class="card">
+  <section class="card review-lock">
     <h2><span class="dot"></span> Testing Notes &amp; Observations</h2>
     <div class="field">
       <label for="f-notes">Lab Assessment, Field Context, and Any Additional Observations</label>
@@ -743,11 +919,10 @@ select {
           <option>NO-GO</option>
         </select>
       </div>
-      <div class="field"><label for="f-rm">Release Manager</label><input id="f-rm" data-key="releaseManager" type="text" autocapitalize="words" placeholder="Full name"></div>
     </div>
     <div class="sign-grid">
-      <div class="sig-box">
-        <h3>Tester</h3>
+      <div class="sig-box review-lock" id="sig-box-tester">
+        <h3>Tester Signature</h3>
         <p class="sig-hint">Tap and draw with your finger or Apple Pencil.</p>
         <div class="fields two">
           <div class="field"><label for="f-signoff-tester">Name</label><input id="f-signoff-tester" data-key="signoffTester" type="text" autocapitalize="words" placeholder="Filled from Tester"></div>
@@ -766,10 +941,29 @@ select {
         <div class="sig-canvas-wrap"><canvas id="sig-tester" width="600" height="160"></canvas></div>
         <button type="button" class="btn ghost sm" id="clear-sig-tester">Clear Signature</button>
       </div>
-      <div class="sig-box">
-        <h3>Release Manager</h3>
+      <div class="sig-box sig-box-second" id="sig-box-second">
+        <h3>Release Manager Signature</h3>
         <p class="sig-hint">Tap and draw with your finger or Apple Pencil.</p>
-        <div class="fields two">
+        <div class="bypass-row" id="bypass-row">
+          <label class="bypass-toggle" for="f-bypass">
+            <input type="checkbox" id="f-bypass" data-key="bypassManager">
+            <span>Bypass Release Manager Signature</span>
+          </label>
+          <div class="field bypass-reason-field">
+            <label for="f-bypass-reason">Bypass Reason</label>
+            <input type="text" id="f-bypass-reason" data-key="bypassReason" placeholder="Required if bypassed (e.g. on vacation)" autocomplete="off">
+          </div>
+          <input type="hidden" id="f-bypass-date" data-key="bypassDate" value="">
+          <input type="hidden" id="f-bypass-by" data-key="bypassBy" value="">
+        </div>
+        <div class="fields two" id="rm-sign-fields">
+          <div class="field"><label for="f-rm">Name</label>
+            <select id="f-rm" data-key="releaseManager">
+              <option value="">Select…</option>
+              <option>Maykon Gomes</option>
+              <option>Aurelio Neto</option>
+            </select>
+          </div>
           <div class="field"><label for="f-mdate">Date</label><input id="f-mdate" data-key="managerDate" type="date"></div>
           <div class="field"><label for="f-mdec">Decision</label>
             <select id="f-mdec" data-key="managerDecision">
@@ -787,8 +981,33 @@ select {
       </div>
     </div>
   </section>
-  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-3</p>
+  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-4</p>
 </main>
+
+
+<div class="share-sheet" id="share-sheet" hidden>
+  <div class="share-card" role="dialog" aria-labelledby="share-title">
+    <h3 id="share-title">Send for Second Signature</h3>
+    <p class="share-lead">Share this report with the Release Manager through Outlook or Teams. The link keeps the form data in the browser address (nothing is uploaded to a server).</p>
+    <p class="share-len" id="share-len"></p>
+    <p class="share-warn" id="share-warn" hidden></p>
+    <div class="share-actions">
+      <button type="button" class="btn btn-outlook" id="btn-email-outlook">Email (Outlook)</button>
+      <button type="button" class="btn btn-teams" id="btn-send-teams">
+        <svg class="teams-logo" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" focusable="false">
+          <circle cx="8.2" cy="9.1" r="3.15" fill="#fff"/>
+          <path fill="#fff" d="M3.2 20.2c0-3.15 2.35-5.2 5-5.2 1.05 0 2 .32 2.75.9-.2 3.05-2.35 5.45-5.35 5.45H3.2v-1.15z"/>
+          <path fill="#fff" d="M14.2 6.2h11.1v3.35h-3.85V25.8h-3.4V9.55H14.2V6.2z"/>
+        </svg>
+        <span>Send to Teams</span>
+      </button>
+      <button type="button" class="btn ghost" id="btn-copy-link">Copy Link</button>
+      <button type="button" class="btn ghost" id="btn-share-ios" hidden>Share…</button>
+      <button type="button" class="btn outline" id="btn-download-data">Download Report Data</button>
+    </div>
+    <button type="button" class="btn ghost share-close" id="btn-share-close">Close</button>
+  </div>
+</div>
 
 <div class="dock">
   <label class="pdf-opt dock-opt">
@@ -804,7 +1023,7 @@ select {
   <script>
 (function () {
   const STORE_KEY = 'icmpxs-test-procedure-1.9.28';
-  const FORM_VERSION = 'v2026.11.30-3';
+  const FORM_VERSION = 'v2026.11.30-4';
 
   const CASES = [
     {
@@ -1320,7 +1539,7 @@ select {
 
   function autoSave() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(payload()));
+      localStorage.setItem(currentStoreKey(), JSON.stringify(payload()));
       const el = $('#saved-msg');
       if (el) {
         const now = new Date();
@@ -1453,6 +1672,7 @@ select {
       return { x: src.clientX - r.left, y: src.clientY - r.top };
     }
     function start(ev) {
+      if (pad.locked) { ev.preventDefault(); return; }
       ev.preventDefault();
       pad.drawing = true;
       pad.last = pos(ev);
@@ -1525,18 +1745,22 @@ select {
   }
 
   function restoreSig(id, dataUrl) {
-    const pad = pads[id];
-    if (!pad || !dataUrl) return;
-    const img = new Image();
-    img.onload = () => {
-      const w = pad.canvas.clientWidth, h = pad.canvas.clientHeight;
-      pad.ctx.fillStyle = '#fff';
-      pad.ctx.fillRect(0, 0, w, h);
-      pad.ctx.drawImage(img, 0, 0, w, h);
-      pad.hasInk = true;
-      pad.data = dataUrl;
-    };
-    img.src = dataUrl;
+    return new Promise(resolve => {
+      const pad = pads[id];
+      if (!pad || !dataUrl) return resolve(false);
+      const img = new Image();
+      img.onload = () => {
+        const w = pad.canvas.clientWidth, h = pad.canvas.clientHeight;
+        pad.ctx.fillStyle = '#fff';
+        pad.ctx.fillRect(0, 0, w, h);
+        pad.ctx.drawImage(img, 0, 0, w, h);
+        pad.hasInk = true;
+        pad.data = dataUrl;
+        resolve(true);
+      };
+      img.onerror = () => resolve(false);
+      img.src = dataUrl;
+    });
   }
 
   function isBlankCanvas(dataUrl) {
@@ -1546,6 +1770,11 @@ select {
   /* ---- Events ---- */
   function bind() {
     document.addEventListener('click', ev => {
+      if (reviewMode && ev.target.closest('.review-lock')) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
       const st = ev.target.closest('[data-set-status]');
       if (st) {
         const id = st.getAttribute('data-set-status');
@@ -1614,11 +1843,18 @@ select {
     $('#btn-pdf').addEventListener('click', generatePDF);
     $('#btn-pdf-dock').addEventListener('click', generatePDF);
     $('#btn-expand').addEventListener('click', () => $$('#cases .tc').forEach(el => el.classList.remove('collapsed')));
-    $('#clear-sig-tester').addEventListener('click', () => clearSig('sig-tester'));
-    $('#clear-sig-manager').addEventListener('click', () => clearSig('sig-manager'));
+    $('#clear-sig-tester').addEventListener('click', () => { if (!reviewMode) clearSig('sig-tester'); });
+    $('#clear-sig-manager').addEventListener('click', () => { if (!isBypassOn()) clearSig('sig-manager'); });
+    bindShareAndBypass();
   }
 
   function resetAll() {
+    if (reviewMode) {
+      if (!confirm('Leave this shared report and return to your own draft on this device? The shared report will not overwrite your draft.')) return;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+      location.reload();
+      return;
+    }
     if (!confirm('Clear all filled fields, signatures, and results? Procedure text (scenarios and steps) will remain.')) return;
     localStorage.removeItem(STORE_KEY);
     location.reload();
@@ -1736,19 +1972,28 @@ select {
         '<p class="r-criteria">Criteria: All CRITICAL pass, Pass Rate ≥80%, No open blockers.  System recommendation: <b style="color:' + recColor + '">' + escapeHtml(summary.decision) + '</b>. ' + escapeHtml(summary.why) + '</p>' +
         '<div class="r-sign-grid avoid-break">' +
           '<div class="r-sign">' +
-            '<div class="r-role">Tester</div>' +
+            '<div class="r-role">Tester Signature</div>' +
             '<div><b>' + escapeHtml(f.signoffTester || f.tester || '—') + '</b></div>' +
             '<div class="r-sigline">' + (testerSig ? '<img src="' + testerSig + '" alt="Tester signature">' : '<span class="r-blank">Signature</span>') + '</div>' +
             '<div>Date: ' + escapeHtml(fmtDate(f.testerDate || f.testDate)) + '</div>' +
             '<div>Decision: ' + escapeHtml(f.testerDecision || finalDecision) + '</div>' +
           '</div>' +
+          (f.bypassManager ? (
+          '<div class="r-sign r-sign-bypass">' +
+            '<div class="r-role">Release Manager Signature</div>' +
+            '<div class="r-bypass-note">Release Manager signature bypassed by ' + escapeHtml(f.bypassBy || f.signoffTester || f.tester || '—') +
+            ' on ' + escapeHtml(fmtDate(f.bypassDate || f.testerDate || f.testDate)) +
+            ' — Reason: ' + escapeHtml((f.bypassReason || '').trim() || '—') + '</div>' +
+          '</div>'
+          ) : (
           '<div class="r-sign">' +
-            '<div class="r-role">Release Manager</div>' +
-            '<div><b>' + escapeHtml(f.releaseManager || '—') + '</b></div>' +
+            '<div class="r-role">Release Manager Signature</div>' +
+            '<div><b>' + escapeHtml(f.releaseManager || f.secondTester || '—') + '</b></div>' +
             '<div class="r-sigline">' + (mgrSig ? '<img src="' + mgrSig + '" alt="Release Manager signature">' : '<span class="r-blank">Signature</span>') + '</div>' +
             '<div>Date: ' + escapeHtml(fmtDate(f.managerDate)) + '</div>' +
             '<div>Decision: ' + escapeHtml(f.managerDecision || finalDecision) + '</div>' +
-          '</div>' +
+          '</div>'
+          )) +
         '</div>' +
         '<div class="r-final avoid-break" style="border-color:' + recColor + '">' +
           '<div class="r-final-lab">Release Decision</div>' +
@@ -1758,7 +2003,9 @@ select {
           '<h2 class="r-h2">Appendix: Release Notes, Known Issues &amp; Beta Deployment Actions</h2>' +
           '<div class="r-ref">' + (($('#ref-body') && $('#ref-body').innerHTML) || '') + '</div>'
         ) : '') +
-        '<footer class="r-foot">Cinemark Technology Operations &amp; Presentation · Presentation Design &amp; Digital Testing · Digital Testing Sign-Off Report · Firmware ' + escapeHtml(f.version || '1.9.28') + ' · ' + FORM_VERSION + ' · Confidential — internal use</footer>' +
+        '<footer class="r-foot">Cinemark Technology Operations &amp; Presentation · Presentation Design &amp; Digital Testing · Digital Testing Sign-Off Report · Firmware ' + escapeHtml(f.version || '1.9.28') + ' · ' + FORM_VERSION +
+          (shareMeta && shareMeta.hash ? ' · Integrity ' + escapeHtml(shareMeta.hash) + (shareMeta.hashOk === false ? ' (mismatch)' : '') : '') +
+          ' · Confidential — internal use</footer>' +
       '</div>';
     return el;
   }
@@ -1809,6 +2056,8 @@ select {
       .r-sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px 10px; }
       .r-sign { border: 1px solid #d8dbe0; border-radius: 6px; padding: 8px 10px; font-size: 10px; }
       .r-role { font-size: 9px; letter-spacing: 0; color: #667; font-weight: 800; margin-bottom: 2px; }
+      .r-bypass-note { margin-top: 10px; padding: 10px 10px; background: #fff6e5; border: 1px solid #e8c98b; border-radius: 6px; font-size: 11px; line-height: 1.4; color: #5a3b00; font-weight: 600; }
+      .r-sign-bypass .r-bypass-note { min-height: 70px; }
       .r-sigline { height: 70px; border-bottom: 1px solid #bbb; margin: 6px 0; display: flex; align-items: flex-end; }
       .r-sigline img { height: 68px; max-width: 100%; object-fit: contain; }
       .r-blank { color: #999; font-style: italic; font-size: 9px; }
@@ -1975,6 +2224,12 @@ select {
   }
 
   async function generatePDF() {
+    if (isBypassOn() && !String(val('bypassReason') || '').trim()) {
+      toast('Enter a Bypass Reason before generating the PDF.');
+      const r = $('#f-bypass-reason');
+      if (r) { r.focus(); r.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      return;
+    }
     autoSave();
     toast('Generating PDF…');
     const filename = pdfFilename();
@@ -2066,8 +2321,531 @@ select {
     }
   }
 
+  /* ---- Two-person sign-off share + bypass ---- */
+  const STORE_KEY_REVIEW = 'icmpxs-test-procedure-1.9.28-review';
+  const PERMANENT_URL = 'https://cinemark-digital-testing.github.io/digital-testing-sign-off-report/';
+  const TEAMS_SHARE_MAX = 4096;
+  const LINK_WARN_CHARS = 8000;
+  let reviewMode = false;
+  let shareMeta = null;
+  let lastShare = { url: '', pack: null, length: 0 };
+
+  function currentStoreKey() {
+    return reviewMode ? STORE_KEY_REVIEW : STORE_KEY;
+  }
+
+  function isBypassOn() {
+    const el = document.querySelector('[data-key="bypassManager"]');
+    return !!(el && el.checked);
+  }
+
+  function otherTester(name) {
+    const n = normalizeTester(name);
+    if (n === 'Maykon Gomes') return 'Aurelio Neto';
+    if (n === 'Aurelio Neto') return 'Maykon Gomes';
+    return '';
+  }
+
+  function shareBaseUrl() {
+    if (/cinemark-digital-testing\.github\.io/i.test(location.href)) {
+      return location.origin + location.pathname.replace(/\/index\.html$/, '/');
+    }
+    return PERMANENT_URL;
+  }
+
+  function b64urlFromBytes(bytes) {
+    let bin = '';
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function bytesFromB64url(s) {
+    s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function deflateBytes(bytes) {
+    if (typeof CompressionStream === 'undefined') return null;
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function inflateBytes(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('DecompressionStream missing');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function encodeShare(obj) {
+    const json = JSON.stringify(obj);
+    const raw = new TextEncoder().encode(json);
+    const deflated = await deflateBytes(raw);
+    if (deflated && deflated.length < raw.length) {
+      return 'd1.' + b64urlFromBytes(deflated);
+    }
+    return 'r1.' + b64urlFromBytes(raw);
+  }
+
+  async function decodeShare(token) {
+    const t = String(token || '').replace(/^#?data=/, '');
+    if (!t) throw new Error('empty share data');
+    const dot = t.indexOf('.');
+    const tag = dot > 0 ? t.slice(0, dot) : '';
+    const body = dot > 0 ? t.slice(dot + 1) : t;
+    let bytes = bytesFromB64url(body);
+    if (tag === 'd1' || tag === 'd') bytes = await inflateBytes(bytes);
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json);
+  }
+
+  function compactSig(dataUrl) {
+    return new Promise(resolve => {
+      if (!dataUrl) return resolve('');
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w0 = img.naturalWidth, h0 = img.naturalHeight;
+          const c0 = document.createElement('canvas');
+          c0.width = w0; c0.height = h0;
+          const ctx = c0.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, w0, h0);
+          ctx.drawImage(img, 0, 0);
+          const id = ctx.getImageData(0, 0, w0, h0);
+          let minX = w0, minY = h0, maxX = 0, maxY = 0;
+          for (let y = 0; y < h0; y++) {
+            for (let x = 0; x < w0; x++) {
+              const i = (y * w0 + x) * 4;
+              if (id.data[i] < 248 || id.data[i + 1] < 248 || id.data[i + 2] < 248) {
+                if (x < minX) minX = x;
+                if (y < minY) minY = y;
+                if (x > maxX) maxX = x;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX <= minX) return resolve('');
+          const pad = 6;
+          minX = Math.max(0, minX - pad);
+          minY = Math.max(0, minY - pad);
+          maxX = Math.min(w0 - 1, maxX + pad);
+          maxY = Math.min(h0 - 1, maxY + pad);
+          const tw = maxX - minX + 1, th = maxY - minY + 1;
+          const scale = Math.min(1, 260 / tw, 72 / th);
+          const dw = Math.max(1, Math.round(tw * scale));
+          const dh = Math.max(1, Math.round(th * scale));
+          const c1 = document.createElement('canvas');
+          c1.width = dw; c1.height = dh;
+          const ctx1 = c1.getContext('2d');
+          ctx1.fillStyle = '#fff';
+          ctx1.fillRect(0, 0, dw, dh);
+          ctx1.imageSmoothingEnabled = true;
+          ctx1.drawImage(c0, minX, minY, tw, th, 0, 0, dw, dh);
+          let out = c1.toDataURL('image/jpeg', 0.52);
+          if (out.length > 9000) out = c1.toDataURL('image/jpeg', 0.35);
+          resolve(out);
+        } catch (e) { resolve(''); }
+      };
+      img.onerror = () => resolve('');
+      img.src = dataUrl;
+    });
+  }
+
+  function tester1Canonical(p) {
+    const fields = Object.assign({}, (p && p.fields) || {});
+    delete fields.managerDate;
+    delete fields.managerDecision;
+    delete fields.releaseManager;
+    delete fields.secondTester;
+    return JSON.stringify({
+      status: (p && p.status) || {},
+      steps: (p && p.steps) || {},
+      issues: (p && p.issues) || {},
+      initials: (p && p.initials) || {},
+      issueLog: (p && p.issueLog) || [],
+      fields: fields,
+      sigTester: (p && p.sigTester) || '',
+      bypassManager: !!(fields.bypassManager),
+      bypassReason: fields.bypassReason || '',
+      bypassDate: fields.bypassDate || '',
+      bypassBy: fields.bypassBy || ''
+    });
+  }
+
+  async function shaHex(str) {
+    if (crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+    }
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+  }
+
+  function parseHashData() {
+    const h = location.hash || '';
+    const m = h.match(/(?:^|#|&)data=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function syncBypassUI() {
+    const on = isBypassOn();
+    document.body.classList.toggle('bypass-on', on);
+    const reason = document.querySelector('[data-key="bypassReason"]');
+    if (reason) reason.required = on;
+    if (pads['sig-manager']) pads['sig-manager'].locked = on || false;
+    if (on) {
+      const by = document.querySelector('[data-key="bypassBy"]');
+      const dt = document.querySelector('[data-key="bypassDate"]');
+      const tester = val('signoffTester') || val('tester') || '';
+      if (by && !String(by.value || '').trim()) by.value = tester;
+      if (dt && !dt.value) dt.value = todayISO();
+    }
+  }
+
+  async function buildSharePack() {
+    if (!val('testerDate')) val('testerDate', todayISO());
+    if (!val('signoffTester') && val('tester')) val('signoffTester', val('tester'));
+    const p = payload();
+    p.sigTester = await compactSig(p.sigTester);
+    p.sigManager = '';
+    const pack = {
+      v: 1,
+      formVersion: FORM_VERSION,
+      packedAt: new Date().toISOString(),
+      packedBy: val('signoffTester') || val('tester') || '',
+      signedAt: val('testerDate') || todayISO(),
+      payload: p,
+      hash: await shaHex(tester1Canonical(p))
+    };
+    return pack;
+  }
+
+  async function buildShareLink() {
+    const pack = await buildSharePack();
+    const token = await encodeShare(pack);
+    const url = shareBaseUrl().replace(/\/?$/, '/') + '#data=' + token;
+    lastShare = { url: url, pack: pack, length: url.length, token: token };
+    return lastShare;
+  }
+
+  function updateShareSheet(info) {
+    const lenEl = $('#share-len');
+    const warn = $('#share-warn');
+    if (lenEl) lenEl.textContent = 'Link length: ' + info.length.toLocaleString('en-US') + ' characters.';
+    if (warn) {
+      if (info.length > LINK_WARN_CHARS) {
+        warn.hidden = false;
+        warn.textContent = 'This link is long (' + info.length.toLocaleString('en-US') + ' characters). Outlook or Teams may truncate it. Use Copy Link, or Download Report Data and send the file.';
+      } else {
+        warn.hidden = true;
+        warn.textContent = '';
+      }
+    }
+    const ios = $('#btn-share-ios');
+    if (ios) ios.hidden = !(navigator.share);
+  }
+
+  function openShareSheet() {
+    const sheet = $('#share-sheet');
+    if (sheet) sheet.hidden = false;
+  }
+
+  function closeShareSheet() {
+    const sheet = $('#share-sheet');
+    if (sheet) sheet.hidden = true;
+  }
+
+  function openExternal(url) {
+    lastShare.lastOpenedUrl = url;
+    window.__ICMPXS && (window.__ICMPXS.lastOpenedUrl = url);
+    if (window.__skipExternalOpen) return url;
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.rel = 'noopener';
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {
+      try { window.location.href = url; } catch (e2) {}
+    }
+    return url;
+  }
+
+  async function onSendForSecond() {
+    if (reviewMode) {
+      toast('This report is already open for the Release Manager signature.');
+      return;
+    }
+    if (isBypassOn()) {
+      toast('Release Manager signature was bypassed — no need to send.');
+      return;
+    }
+    const tester = val('tester') || val('signoffTester');
+    if (!tester) {
+      toast('Select the Tester before sending.');
+      return;
+    }
+    if (!sigData('sig-tester')) {
+      toast('The Tester must sign before sending for the Release Manager signature.');
+      return;
+    }
+    toast('Preparing the share link…');
+    try {
+      const info = await buildShareLink();
+      updateShareSheet(info);
+      openShareSheet();
+      toast('Link ready.');
+    } catch (e) {
+      console.error(e);
+      toast('Could not build the share link. Use Download Report Data instead.');
+      openShareSheet();
+    }
+  }
+
+  function emailOutlook() {
+    if (!lastShare.url) return;
+    const subject = 'Digital Testing Sign-Off Report – Second Signature Needed';
+    const body = 'Please review and add the Release Manager signature to this Digital Testing Sign-Off Report.\n\nOpen this link on your iPad or computer:\n\n' + lastShare.url + '\n\nThe link contains the report data in the browser address (nothing is uploaded to a server).\n';
+    const q = 'subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    const outlook = 'ms-outlook://compose?' + q;
+    const mail = 'mailto:?' + q;
+    lastShare.email = { outlook: outlook, mailto: mail, subject: subject, bodyLength: body.length };
+    if (window.__ICMPXS) window.__ICMPXS.lastEmail = lastShare.email;
+    if (window.__skipExternalOpen) {
+      lastShare.lastOpenedUrl = outlook;
+      if (window.__ICMPXS) window.__ICMPXS.lastOpenedUrl = outlook;
+      return;
+    }
+    openExternal(outlook);
+    setTimeout(() => {
+      if (document.visibilityState === 'visible') openExternal(mail);
+    }, 700);
+  }
+
+  async function sendToTeams() {
+    if (!lastShare.url) return;
+    const link = lastShare.url;
+    const msg = 'Digital Testing Sign-Off Report – please add the Release Manager signature.';
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(link);
+    } catch (e) {}
+    toast('Link copied — paste it in Teams if needed');
+    const share = 'https://teams.microsoft.com/share?href=' + encodeURIComponent(link) + '&msgText=' + encodeURIComponent(msg);
+    const used = share.length <= TEAMS_SHARE_MAX ? share : 'msteams://';
+    lastShare.teams = { share: share, used: used, shareLength: share.length };
+    if (window.__ICMPXS) window.__ICMPXS.lastTeams = lastShare.teams;
+    openExternal(used);
+  }
+
+  async function copyShareLink() {
+    if (!lastShare.url) return;
+    try {
+      await navigator.clipboard.writeText(lastShare.url);
+      toast('Link copied. Paste it in Teams or an email.');
+    } catch (e) {
+      toast('Could not copy automatically. Long-press the link or use Download Report Data.');
+    }
+  }
+
+  async function shareIos() {
+    if (!lastShare.url || !navigator.share) return;
+    try {
+      await navigator.share({
+        title: 'Digital Testing Sign-Off Report',
+        text: 'Please add the Release Manager signature.',
+        url: lastShare.url
+      });
+    } catch (e) { /* user cancelled */ }
+  }
+
+  function downloadShareData() {
+    const pack = lastShare.pack || null;
+    const go = async () => {
+      const data = pack || await buildSharePack();
+      lastShare.pack = data;
+      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      const a = document.createElement('a');
+      const who = slug(data.packedBy || 'report') || 'report';
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Digital-Testing-Sign-Off-Report-' + who + '-' + (todayISO() || 'data') + '.signoff';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('Report data file downloaded.');
+    };
+    go().catch(err => { console.error(err); toast('Could not build the data file.'); });
+  }
+
+  function applyPayloadObject(x) {
+    Object.assign(state.status, x.status || {});
+    Object.assign(state.steps, x.steps || {});
+    Object.assign(state.issues, x.issues || {});
+    Object.assign(state.initials, x.initials || {});
+    if (x.issueLog) state.issueLog = x.issueLog;
+    if (x.fields) {
+      if (x.fields.tester) x.fields.tester = normalizeTester(x.fields.tester) || x.fields.tester;
+      Object.keys(x.fields).forEach(k => {
+        if (document.querySelector('[data-key="' + k + '"]')) val(k, x.fields[k]);
+      });
+    }
+    renderCases();
+    renderIssueLog();
+  }
+
+  function enterReviewMode(meta) {
+    reviewMode = true;
+    shareMeta = meta || shareMeta;
+    document.body.classList.add('review-mode');
+    const banner = $('#review-banner');
+    if (banner) banner.hidden = false;
+    const by = $('#review-by');
+    const dt = $('#review-date');
+    if (by) by.textContent = (shareMeta && (shareMeta.packedBy || shareMeta.signedBy)) || val('signoffTester') || val('tester') || '—';
+    if (dt) dt.textContent = fmtDate((shareMeta && shareMeta.signedAt) || val('testerDate') || '') || '—';
+    const msg = $('#review-hash-msg');
+    if (msg) {
+      if (shareMeta && shareMeta.hashOk === false) {
+        msg.textContent = 'Integrity check did not match. Ask the first tester to send the report again if anything looks wrong.';
+        msg.classList.add('warn');
+      } else {
+        msg.textContent = shareMeta && shareMeta.hash ? ('Integrity ' + shareMeta.hash) : '';
+        msg.classList.remove('warn');
+      }
+    }
+    $$('.review-lock button, .review-lock input, .review-lock select, .review-lock textarea').forEach(el => {
+      el.disabled = true;
+    });
+    if (pads['sig-tester']) pads['sig-tester'].locked = true;
+    if (pads['sig-manager']) pads['sig-manager'].locked = isBypassOn();
+    if (!val('releaseManager')) {
+      const other = otherTester(val('tester') || val('signoffTester'));
+      if (other) val('releaseManager', other);
+    }
+    if (!val('managerDate')) val('managerDate', todayISO());
+    syncBypassUI();
+    const box = $('#sig-box-second');
+    if (box && box.scrollIntoView) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+  }
+
+  async function ingestSharePack(pack, opts) {
+    opts = opts || {};
+    const p = pack.payload || pack;
+    const force = opts.force || window.__forceShareLoad;
+    if (!force) {
+      try {
+        if (localStorage.getItem(STORE_KEY)) {
+          const name = pack.packedBy || 'another tester';
+          const ok = confirm('This link is a report signed by ' + name + '. Load it for the Release Manager signature?\n\nYour existing draft on this device will be kept separately and will not be overwritten.');
+          if (!ok) return false;
+        }
+      } catch (e) {}
+    }
+    applyPayloadObject(p);
+    const computed = await shaHex(tester1Canonical(p));
+    shareMeta = {
+      packedBy: pack.packedBy,
+      packedAt: pack.packedAt,
+      signedAt: pack.signedAt || (p.fields && p.fields.testerDate),
+      hash: pack.hash || computed,
+      hashOk: pack.hash ? (pack.hash === computed) : true,
+      formVersion: pack.formVersion
+    };
+    enterReviewMode(shareMeta);
+    if (p.sigTester) await restoreSig('sig-tester', p.sigTester);
+    if (p.sigManager) await restoreSig('sig-manager', p.sigManager);
+    try { localStorage.setItem(STORE_KEY_REVIEW, JSON.stringify(payload())); } catch (e) {}
+    calc();
+    return true;
+  }
+
+  async function maybeLoadFromHash() {
+    const token = parseHashData();
+    if (!token) return false;
+    try {
+      const pack = await decodeShare(token);
+      return await ingestSharePack(pack);
+    } catch (e) {
+      console.error(e);
+      toast('Could not open the shared report in this link.');
+      return false;
+    }
+  }
+
+  function onLoadFileClick() {
+    const input = $('#file-load-data');
+    if (input) input.click();
+  }
+
+  function onLoadFileChange(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const pack = JSON.parse(String(reader.result || '{}'));
+        const ok = await ingestSharePack(pack);
+        if (ok) toast('Report data loaded. Add the Release Manager signature.');
+      } catch (e) {
+        console.error(e);
+        toast('That file could not be read. Use a .signoff or .json report data file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function bindShareAndBypass() {
+    const send = $('#btn-send-second');
+    if (send) send.addEventListener('click', () => onSendForSecond());
+    const loadBtn = $('#btn-load-data');
+    if (loadBtn) loadBtn.addEventListener('click', onLoadFileClick);
+    const file = $('#file-load-data');
+    if (file) file.addEventListener('change', onLoadFileChange);
+    const close = $('#btn-share-close');
+    if (close) close.addEventListener('click', closeShareSheet);
+    const sheet = $('#share-sheet');
+    if (sheet) sheet.addEventListener('click', ev => { if (ev.target === sheet) closeShareSheet(); });
+    const email = $('#btn-email-outlook');
+    if (email) email.addEventListener('click', emailOutlook);
+    const teams = $('#btn-send-teams');
+    if (teams) teams.addEventListener('click', () => sendToTeams());
+    const copy = $('#btn-copy-link');
+    if (copy) copy.addEventListener('click', () => copyShareLink());
+    const ios = $('#btn-share-ios');
+    if (ios) ios.addEventListener('click', () => shareIos());
+    const dl = $('#btn-download-data');
+    if (dl) dl.addEventListener('click', downloadShareData);
+    const bypass = document.querySelector('[data-key="bypassManager"]');
+    if (bypass) bypass.addEventListener('change', () => {
+      if (bypass.checked) {
+        const by = document.querySelector('[data-key="bypassBy"]');
+        const dt = document.querySelector('[data-key="bypassDate"]');
+        if (by) by.value = val('signoffTester') || val('tester') || '';
+        if (dt) dt.value = todayISO();
+      }
+      syncBypassUI();
+      autoSave();
+    });
+    window.addEventListener('hashchange', () => { maybeLoadFromHash(); });
+  }
+
   // expose for tests
   function stampSignature(id, kind) {
+    if (id === 'tester') id = 'sig-tester';
+    if (id === 'approver' || id === 'manager' || id === 'second' || id === 'releaseManager') id = 'sig-manager';
     const pad = pads[id];
     if (!pad) return false;
     const ctx = pad.ctx;
@@ -2098,28 +2876,12 @@ select {
     autoSave();
     return true;
   }
-  window.__ICMPXS = { generatePDF, calc, payload, autoSave, loadSaved, CASES, state, KNOWN_ISSUES, buildReport, clearSig, restoreSig, stampSignature, applyTesterDependentFields, initialsFor, normalizeTester, syncIncludeNotesClass, preparePrintReport, unmountReport, FORM_VERSION, pdfFilename, ensureHtml2Pdf };
+  window.__ICMPXS = { generatePDF, calc, payload, autoSave, loadSaved, CASES, state, KNOWN_ISSUES, buildReport, clearSig, restoreSig, stampSignature, applyTesterDependentFields, initialsFor, normalizeTester, syncIncludeNotesClass, preparePrintReport, unmountReport, FORM_VERSION, pdfFilename, ensureHtml2Pdf, buildShareLink, ingestSharePack, enterReviewMode, isBypassOn, syncBypassUI, get lastShare() { return lastShare; }, get reviewMode() { return reviewMode; }, get shareMeta() { return shareMeta; } };
 
-  function init() {
-    const loaded = loadSaved();
-    renderCases();
-    renderIssueLog();
-    setupPad('sig-tester');
-    setupPad('sig-manager');
-    // restore signatures after pad setup if loadSaved ran first
-    if (loaded) {
-      try {
-        const x = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
-        if (x.sigTester) restoreSig('sig-tester', x.sigTester);
-        if (x.sigManager) restoreSig('sig-manager', x.sigManager);
-      } catch (e) {}
-    }
-    bind();
-    calc();
+  function applyInitDefaults(savedFields) {
     if (!val('version')) val('version', '1.9.28');
     if (!val('upgradePath')) val('upgradePath', '1.9.25 → 1.9.26 (Force Update package required) → 1.9.28');
-    const savedFields = (function(){ try { return (JSON.parse(localStorage.getItem(STORE_KEY)||'{}').fields)||{}; } catch(e){ return {}; } })();
-    if (!('includeReleaseNotes' in savedFields)) {
+    if (!('includeReleaseNotes' in (savedFields || {}))) {
       const box = document.querySelector('[data-key="includeReleaseNotes"]');
       if (box) box.checked = true;
     }
@@ -2127,6 +2889,43 @@ select {
     if (t && val('tester') !== t) val('tester', t);
     applyTesterDependentFields(false);
     syncIncludeNotesClass();
+    syncBypassUI();
+  }
+
+  function finishPersonalLoad() {
+    const loaded = loadSaved();
+    renderCases();
+    renderIssueLog();
+    if (loaded) {
+      try {
+        const x = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+        if (x.sigTester) restoreSig('sig-tester', x.sigTester);
+        if (x.sigManager) restoreSig('sig-manager', x.sigManager);
+      } catch (e) {}
+    }
+    const savedFields = (function(){ try { return (JSON.parse(localStorage.getItem(STORE_KEY)||'{}').fields)||{}; } catch(e){ return {}; } })();
+    applyInitDefaults(savedFields);
+    calc();
+  }
+
+  function init() {
+    renderCases();
+    renderIssueLog();
+    setupPad('sig-tester');
+    setupPad('sig-manager');
+    bind();
+    const token = parseHashData();
+    if (token) {
+      maybeLoadFromHash().then(ok => {
+        if (!ok) finishPersonalLoad();
+        else applyInitDefaults((collectFields() || {}));
+      }).catch(err => {
+        console.error(err);
+        finishPersonalLoad();
+      });
+      return;
+    }
+    finishPersonalLoad();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
