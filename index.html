@@ -43,7 +43,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  padding-bottom: calc(92px + var(--safe-bottom));
+  padding-bottom: calc(240px + var(--safe-bottom));
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 img { max-width: 100%; height: auto; border: 0; }
@@ -742,8 +742,9 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
 
 
 .end-actions {
-  margin: 8px 0 8px;
+  margin: 8px 0 12px;
   padding: 16px;
+  scroll-margin-bottom: calc(110px + var(--safe-bottom));
   background: #fff;
   border: 1.5px solid var(--line);
   border-radius: var(--radius);
