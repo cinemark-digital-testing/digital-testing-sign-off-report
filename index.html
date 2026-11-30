@@ -457,6 +457,42 @@ select {
   border-radius: 10px;
   cursor: crosshair;
 }
+
+.sig-print-img,
+.sig-print-bypass { display: none !important; }
+@media print {
+  .sig-canvas-wrap canvas { display: none !important; }
+  .sig-print-img:not([hidden]) {
+    display: block !important;
+    width: 100%;
+    height: auto;
+    max-height: 110px;
+    object-fit: contain;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sig-print-bypass:not([hidden]) {
+    display: block !important;
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: #fff6e5;
+    border: 1px solid #e8c98b;
+    border-radius: 8px;
+    color: #5a3b00;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body.bypass-on #sig-box-second .sig-canvas-wrap { display: none !important; }
+  body.printing-report .r-sigline img,
+  body.printing-report .r-bypass-note {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 .sig-hint { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
 .decision-banner {
   margin-top: 14px;
@@ -865,7 +901,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       <div>
         <p class="lead">Fill out this report on the iPad. Progress is saved automatically on this device. After the first tester signs, scroll to the bottom and tap <b>Send for Second Signature</b> to share in Teams. <b>Generate PDF</b> is available after the Release Manager signs, or if you bypass with a reason.</p>
         <div class="saved" id="saved-msg"></div>
-        <p class="ver-stamp">v2026.11.30-9</p>
+        <p class="ver-stamp">v2026.11.30-10</p>
       </div>
       <div class="actions">
         <button type="button" class="btn ghost" id="btn-print">Print</button>
@@ -1067,7 +1103,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     </div>
     <p class="pdf-lock-msg" id="pdf-lock-msg-end" hidden></p>
   </section>
-  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-9</p>
+  <p class="ver-stamp foot-stamp">Digital Testing Sign-Off Report · v2026.11.30-10</p>
 </main>
 
 
@@ -1109,7 +1145,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
   <script>
 (function () {
   const STORE_KEY = 'icmpxs-test-procedure-1.9.28';
-  const FORM_VERSION = 'v2026.11.30-9';
+  const FORM_VERSION = 'v2026.11.30-10';
 
   const CASES = [
     {
@@ -2213,10 +2249,72 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     }
   }
 
+  function syncSignaturePrintImages() {
+    [
+      { id: 'sig-tester', alt: 'Tester signature' },
+      { id: 'sig-manager', alt: 'Release Manager signature' }
+    ].forEach(item => {
+      const canvas = document.getElementById(item.id);
+      if (!canvas) return;
+      const wrap = canvas.closest('.sig-canvas-wrap') || canvas.parentElement;
+      if (!wrap) return;
+      let img = wrap.querySelector('img.sig-print-img');
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'sig-print-img';
+        img.alt = item.alt;
+        wrap.appendChild(img);
+      }
+      const data = sigData(item.id);
+      if (data) {
+        img.src = data;
+        img.hidden = false;
+      } else {
+        img.removeAttribute('src');
+        img.hidden = true;
+      }
+    });
+    const box = $('#sig-box-second');
+    if (box) {
+      let note = $('#sig-print-bypass');
+      if (!note) {
+        note = document.createElement('div');
+        note.id = 'sig-print-bypass';
+        note.className = 'sig-print-bypass';
+        box.appendChild(note);
+      }
+      if (isBypassOn()) {
+        const f = collectFields();
+        note.textContent = 'Release Manager signature bypassed by ' +
+          (f.bypassBy || f.signoffTester || f.tester || '—') +
+          ' on ' + fmtDate(f.bypassDate || f.testerDate || f.testDate) +
+          ' — Reason: ' + ((f.bypassReason || '').trim() || '—');
+        note.hidden = false;
+      } else {
+        note.textContent = '';
+        note.hidden = true;
+      }
+    }
+  }
+
+  function waitForPrintImages(root) {
+    const scope = root || document;
+    const imgs = [...scope.querySelectorAll('img')].filter(img => img.getAttribute('src') && !img.hidden);
+    return Promise.all(imgs.map(img => {
+      if (img.complete && (img.naturalWidth || img.src.indexOf('data:') === 0)) return Promise.resolve();
+      const ready = img.decode ? img.decode().catch(() => {}) : new Promise(res => {
+        img.onload = img.onerror = () => res();
+      });
+      return Promise.race([ready, new Promise(res => setTimeout(res, 800))]);
+    }));
+  }
+
   function preparePrintReport() {
     autoSave();
+    ensureManagerDate();
     syncIncludeNotesClass();
     $$('details.ref').forEach(d => { d.open = !!val('includeReleaseNotes'); });
+    syncSignaturePrintImages();
     mountReport(true);
   }
 
@@ -2384,10 +2482,11 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     return false;
   }
 
-  function onPrint() {
+  async function onPrint() {
     if (!assertPdfAllowed()) return;
     autoSave();
     preparePrintReport();
+    try { await waitForPrintImages($('#pdf-document') || $('#pdf-root')); } catch (e) {}
     window.print();
   }
 
@@ -3084,7 +3183,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     autoSave();
     return true;
   }
-  window.__ICMPXS = { generatePDF, calc, payload, autoSave, loadSaved, CASES, state, KNOWN_ISSUES, buildReport, clearSig, restoreSig, stampSignature, applyTesterDependentFields, initialsFor, normalizeTester, syncIncludeNotesClass, preparePrintReport, unmountReport, FORM_VERSION, pdfFilename, ensureHtml2Pdf, buildShareLink, ingestSharePack, enterReviewMode, isBypassOn, syncBypassUI, pdfGate, syncPdfLock, assertPdfAllowed, get lastShare() { return lastShare; }, get reviewMode() { return reviewMode; }, get shareMeta() { return shareMeta; } };
+  window.__ICMPXS = { generatePDF, calc, payload, autoSave, loadSaved, CASES, state, KNOWN_ISSUES, buildReport, clearSig, restoreSig, stampSignature, applyTesterDependentFields, initialsFor, normalizeTester, syncIncludeNotesClass, preparePrintReport, unmountReport, syncSignaturePrintImages, waitForPrintImages, FORM_VERSION, pdfFilename, ensureHtml2Pdf, buildShareLink, ingestSharePack, enterReviewMode, isBypassOn, syncBypassUI, pdfGate, syncPdfLock, assertPdfAllowed, get lastShare() { return lastShare; }, get reviewMode() { return reviewMode; }, get shareMeta() { return shareMeta; } };
 
   function applyInitDefaults(savedFields) {
     if (!val('version')) val('version', '1.9.28');
