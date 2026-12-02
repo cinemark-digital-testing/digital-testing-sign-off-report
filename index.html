@@ -2261,6 +2261,27 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     return img ? img.getAttribute('src') : '';
   }
 
+  /* Testing Notes for the PDF: split into small blocks (one per line break, long paragraphs in
+     ~40-word chunks) so the PDF engine can move whole blocks to the next page instead of slicing
+     through a line of text. Nothing is truncated: all text is emitted, blank lines are kept. */
+  function notesBlocksHtml(text) {
+    const raw = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    if (!raw.trim()) return '<div class="r-nline">—</div>';
+    const out = [];
+    raw.split('\n').forEach(line => {
+      if (!line.trim()) { out.push('<div class="r-nline r-nblank">&nbsp;</div>'); return; }
+      const words = line.split(/(\s+)/);
+      let chunk = '', count = 0;
+      words.forEach(tok => {
+        chunk += tok;
+        if (tok.trim()) count++;
+        if (count >= 40) { out.push('<div class="r-nline">' + escapeHtml(chunk) + '</div>'); chunk = ''; count = 0; }
+      });
+      if (chunk.trim() || !out.length) out.push('<div class="r-nline">' + escapeHtml(chunk) + '</div>');
+    });
+    return out.join('');
+  }
+
   function buildReport() {
     const f = collectFields();
     const includeNotes = !!f.includeReleaseNotes;
@@ -2363,8 +2384,11 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         '<h2 class="r-h2 red">Critical Issues Log</h2>' +
         '<table class="r-table"><thead><tr><th>#</th><th>Description</th><th>Severity</th><th>Status</th><th>Assigned To</th></tr></thead><tbody>' + logRows + '</tbody></table>' +
         '</div>' +
-        '<h2 class="r-h2">Testing Notes &amp; Observations</h2>' +
-        '<div class="r-notes">' + (f.notes ? escapeHtml(f.notes).replace(/\n/g, '<br>') : '—') + '</div>' +
+        '<section class="r-notes-page">' +
+          '<h2 class="r-h2">Testing Notes &amp; Observations</h2>' +
+          '<div class="r-notes">' + notesBlocksHtml(f.notes) + '</div>' +
+        '</section>' +
+        '<section class="r-signoff avoid-break">' +
         '<h2 class="r-h2">Sign-Off Approval</h2>' +
         reportPassBox(summary) +
         '<p class="r-criteria">Criteria: All CRITICAL pass, no open blockers. System recommendation: <b style="color:' + recColor + '">' + escapeHtml(summary.decision) + '</b>. ' + escapeHtml(summary.why) + '</p>' +
@@ -2396,6 +2420,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           '<div class="r-final-lab">Release Decision</div>' +
           '<div class="r-final-val" style="color:' + recColor + '">' + escapeHtml(finalDecision) + '</div>' +
         '</div>' +
+        '</section>' +
         (includeNotes ? (
           '<section class="r-appendix">' +
             '<h2 class="r-h2">Appendix: Release Notes, Known Issues &amp; Beta Deployment Actions</h2>' +
@@ -2451,7 +2476,14 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       .r-table { width: calc(100% - 32px); margin: 0 16px 8px; border-collapse: collapse; font-size: 10px; }
       .r-table th { background: #111; color: #fff; text-align: left; padding: 6px 8px; font-size: 9px; letter-spacing: 0; font-weight: 700; }
       .r-table td { border: 1px solid #d8dbe0; padding: 5px 6px; vertical-align: top; }
-      .r-notes { margin: 0 16px 8px; min-height: 36px; border: 1px solid #d8dbe0; padding: 8px; font-size: 10.5px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+      .r-notes-page, .r-signoff {
+        break-before: page;
+        page-break-before: always;
+      }
+      .r-signoff { break-inside: avoid; page-break-inside: avoid; }
+      .r-notes { margin: 0 16px 8px; min-height: 36px; font-size: 10.5px; line-height: 1.45; color: #222; }
+      .r-nline { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; margin: 0 0 3px; break-inside: avoid; page-break-inside: avoid; }
+      .r-nblank { height: 8px; margin: 0; overflow: hidden; }
       .r-pass-box { margin: 0 16px 10px; padding: 10px 12px; background: #f6f7f9; border: 1px solid #d8dbe0; border-radius: 6px; }
       .r-pass-rate { font-size: 13px; font-weight: 400; line-height: 1.5; color: #1b1d21; }
       .r-pass-rate b { font-size: 16px; font-weight: 800; margin-left: 4px; }
@@ -2808,7 +2840,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     await libReady;
 
     const opt = {
-      margin: [0.3, 0.4, 0.45, 0.4],
+      margin: [0.3, 0.44791667, 0.45, 0.44791667], /* side margins make the printable width exactly 730px = the report width, so the PDF engine's page-break math matches its page slicing */
       filename: filename,
       image: { type: 'jpeg', quality: 0.92 },
       html2canvas: {
@@ -2833,7 +2865,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         }
       },
       jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], before: '.r-appendix', avoid: ['.avoid-break', '.r-case', '.r-sign', '.r-final', '.r-appendix'] }
+      pagebreak: { mode: ['css', 'legacy'], before: ['.r-notes-page', '.r-signoff', '.r-appendix'], avoid: ['.avoid-break', '.r-case', '.r-sign', '.r-final', '.r-signoff', '.r-appendix', '.r-nline'] }
     };
 
     try {
