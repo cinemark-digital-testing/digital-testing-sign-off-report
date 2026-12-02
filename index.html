@@ -2282,6 +2282,25 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     return out.join('');
   }
 
+  /* Release notes body: each heading is grouped with the list/paragraph that follows it, and each group
+     moves to the next page whole, so the body flows across pages between blocks, never through a line. */
+  function refBlocksHtml(html) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const kids = Array.prototype.slice.call(tmp.children);
+    let out = '';
+    for (let i = 0; i < kids.length; i++) {
+      const el = kids[i];
+      if (el.tagName === 'H3' && kids[i + 1] && kids[i + 1].tagName !== 'H3') {
+        out += '<div class="avoid-break">' + el.outerHTML + kids[i + 1].outerHTML + '</div>';
+        i++;
+      } else {
+        out += '<div class="avoid-break">' + el.outerHTML + '</div>';
+      }
+    }
+    return out;
+  }
+
   function buildReport() {
     const f = collectFields();
     const includeNotes = !!f.includeReleaseNotes;
@@ -2300,7 +2319,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       return '<span class="r-badge" style="color:' + m[1] + ';background:' + m[2] + ';border:1px solid ' + m[1] + '33">' + m[0] + '</span>';
     }
 
-    const casesHtml = CASES.map(tc => {
+    const casesArr = CASES.map(tc => {
       const st = state.status[tc.id] || '';
       const checks = state.steps[tc.id] || [];
       const steps = tc.steps.map((s, i) =>
@@ -2320,12 +2339,23 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         '</div>' +
         '<div class="r-iss"><b>Issues Found:</b> ' + (issues ? escapeHtml(issues).replace(/\n/g, '<br>') : '—') + '</div>' +
       '</section>';
-    }).join('');
+    });
+    const casesHtml = '<div class="avoid-break"><h2 class="r-h2">Test Cases</h2>' + (casesArr[0] || '') + '</div>' + casesArr.slice(1).join('');
 
     const log = (state.issueLog || []).filter(i => i.title || i.description);
-    const logRows = log.length ? log.map((i, n) =>
+    const logRowArr = log.map((i, n) =>
       '<tr><td>' + (n + 1) + '</td><td><b>' + escapeHtml(i.title) + '</b><br>' + escapeHtml(i.description) + '</td><td>' + escapeHtml(i.severity) + '</td><td>' + escapeHtml(i.status) + '</td><td>' + escapeHtml(i.assigned) + '</td></tr>'
-    ).join('') : '<tr><td colspan="5">No issues recorded.</td></tr>';
+    );
+    if (!logRowArr.length) logRowArr.push('<tr><td colspan="5">No issues recorded.</td></tr>');
+    /* Issue log rows are never cut: rows are grouped into small tables (header repeated on each) that move to the next page whole. */
+    const LOG_HEAD = '<thead><tr><th>#</th><th>Description</th><th>Severity</th><th>Status</th><th>Assigned To</th></tr></thead>';
+    let logHtml = '';
+    for (let k = 0; k < logRowArr.length; k += 4) {
+      const tbl = '<table class="r-table avoid-break">' + LOG_HEAD + '<tbody>' + logRowArr.slice(k, k + 4).join('') + '</tbody></table>';
+      logHtml += k === 0
+        ? '<div class="avoid-break"><h2 class="r-h2 red">Critical Issues Log</h2>' + tbl + '</div>'
+        : tbl;
+    }
 
     const recColor = summary.decision === 'APPROVED' ? '#0f7a56' : summary.decision === 'NO-GO' ? '#c81d25' : summary.decision === 'CONDITIONAL RELEASE' ? '#b86a00' : '#555';
     const finalDecision = f.finalDecision || summary.decision;
@@ -2342,7 +2372,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
             '<div class="r-meta">Firmware ' + escapeHtml(f.version || '1.9.28') + '  ·  Report date ' + escapeHtml(fmtDate(f.testDate)) + '  ·  Generated ' + escapeHtml(generated) + '</div>' +
           '</div>' +
         '</header>' +
-        '<section class="r-box">' +
+        '<section class="r-box avoid-break">' +
           '<div class="r-sec">Report Details</div>' +
           '<div class="r-grid">' +
             row('Version', f.version) +
@@ -2366,8 +2396,8 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
             '<div><b>' + rateText(summary) + '</b><span>Pass Rate</span></div>' +
           '</div>' +
         '</section>' +
-        '<h2 class="r-h2">Test Cases</h2>' +
         casesHtml +
+        '<div class="avoid-break">' +
         '<h2 class="r-h2">Test Execution Summary</h2>' +
         '<table class="r-table avoid-break"><thead><tr><th>Metric</th><th>Count</th></tr></thead><tbody>' +
           '<tr><td>Total Test Cases</td><td>' + summary.total + '</td></tr>' +
@@ -2380,10 +2410,8 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           '<tr><td>Applicable Cases (excluding N/A / Skipped)</td><td>' + (summary.applicable != null ? summary.applicable : summary.total) + '</td></tr>' +
           '<tr><td>Pass Rate</td><td>' + (summary.applicable ? summary.rate + '% (' + summary.pass + ' of ' + summary.applicable + ' applicable; N/A excluded and its weight redistributed across the applicable cases)' : 'N/A (no applicable cases)') + '</td></tr>' +
         '</tbody></table>' +
-        '<div class="avoid-break">' +
-        '<h2 class="r-h2 red">Critical Issues Log</h2>' +
-        '<table class="r-table"><thead><tr><th>#</th><th>Description</th><th>Severity</th><th>Status</th><th>Assigned To</th></tr></thead><tbody>' + logRows + '</tbody></table>' +
         '</div>' +
+        logHtml +
         '<section class="r-notes-page">' +
           '<h2 class="r-h2">Testing Notes &amp; Observations</h2>' +
           '<div class="r-notes">' + notesBlocksHtml(f.notes) + '</div>' +
@@ -2424,7 +2452,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         (includeNotes ? (
           '<section class="r-appendix">' +
             '<h2 class="r-h2">Appendix: Release Notes, Known Issues &amp; Beta Deployment Actions</h2>' +
-            '<div class="r-ref">' + (($('#ref-body') && $('#ref-body').innerHTML) || '') + '</div>' +
+            '<div class="r-ref">' + refBlocksHtml(($('#ref-body') && $('#ref-body').innerHTML) || '') + '</div>' +
           '</section>'
         ) : '') +
         '<footer class="r-foot">Cinemark Technology Operations &amp; Presentation · Presentation Design &amp; Digital Testing · Digital Testing Sign-Off Report · Firmware ' + escapeHtml(f.version || '1.9.28') + ' · ' + FORM_VERSION +
@@ -2476,7 +2504,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       .r-table { width: calc(100% - 32px); margin: 0 16px 8px; border-collapse: collapse; font-size: 10px; }
       .r-table th { background: #111; color: #fff; text-align: left; padding: 6px 8px; font-size: 9px; letter-spacing: 0; font-weight: 700; }
       .r-table td { border: 1px solid #d8dbe0; padding: 5px 6px; vertical-align: top; }
-      .r-notes-page, .r-signoff {
+      .r-notes-page {
         break-before: page;
         page-break-before: always;
       }
@@ -2515,6 +2543,8 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       .r-ref li { margin: 2px 0; }
       .r-ref p { margin: 4px 0; }
       .r-foot { margin: 12px 16px 0; font-size: 8px; color: #667; border-top: 1px solid #ddd; padding-top: 6px; }
+      .r-table tr { page-break-inside: avoid; break-inside: avoid; }
+      .r-table thead { display: table-header-group; }
       .avoid-break { page-break-inside: avoid; break-inside: avoid; }
     `;
   }
@@ -2865,7 +2895,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         }
       },
       jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], before: ['.r-notes-page', '.r-signoff', '.r-appendix'], avoid: ['.avoid-break', '.r-case', '.r-sign', '.r-final', '.r-signoff', '.r-appendix', '.r-nline'] }
+      pagebreak: { mode: ['css', 'legacy'], before: ['.r-notes-page', '.r-appendix'], avoid: ['.avoid-break', '.r-case', '.r-sign', '.r-final', '.r-signoff', '.r-appendix', '.r-nline'] }
     };
 
     try {
