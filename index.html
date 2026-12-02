@@ -353,6 +353,19 @@ select {
   border-radius: 999px;
   text-transform: uppercase;
 }
+.tc-weight {
+  display: inline-block;
+  background: #fff;
+  color: #245;
+  border: 1px solid #cfd3d8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.tc-weight.is-excluded { background: #eef0f2; color: #555; }
 .status-bar { display: flex; flex-wrap: wrap; gap: 6px; }
 .status-bar button {
   border: 1.5px solid #cfd3d8;
@@ -1621,7 +1634,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       ).join('');
       wrap.innerHTML =
         '<div class="tc-head">' +
-          '<div class="tc-title"><span class="tc-id">' + tc.id + '</span><span class="tc-name">' + escapeHtml(tc.name) + '</span><span class="sys">' + escapeHtml(tc.system) + '</span></div>' +
+          '<div class="tc-title"><span class="tc-id">' + tc.id + '</span><span class="tc-name">' + escapeHtml(tc.name) + '</span><span class="sys">' + escapeHtml(tc.system) + '</span><span class="tc-weight" data-weight-for="' + tc.id + '">' + weightLabel(tc.id) + '</span></div>' +
           '<div class="status-bar" role="group" aria-label="Status for ' + tc.id + '">' + statusBtns + '</div>' +
         '</div>' +
         '<div class="tc-body">' +
@@ -1672,9 +1685,51 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     return s === 'skipped' || s === 'na';
   }
 
+  /* Scoring: every case has a weight (default 1, so equal weights). Cases marked N/A (or Skipped)
+     are excluded and their weight is redistributed proportionally across the applicable cases,
+     so the applicable weights always total 100%. Un-marking restores the original weights. */
+  function tcWeight(tc) {
+    return (typeof tc.weight === 'number' && tc.weight > 0) ? tc.weight : 1;
+  }
+
+  function fmtPct(n) {
+    return (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, '') + '%';
+  }
+
+  function weightsFor(score) {
+    const out = {};
+    CASES.forEach(tc => {
+      const s = state.status[tc.id];
+      out[tc.id] = isExcludedStatus(s) ? null : (score.applicableWeight ? (tcWeight(tc) / score.applicableWeight) * 100 : null);
+    });
+    return out;
+  }
+
+  function weightLabel(id, score) {
+    const sc = score || passScore();
+    const st = state.status[id];
+    if (st === 'na') return 'N/A (excluded)';
+    if (st === 'skipped') return 'Skipped (excluded)';
+    const w = sc.weights[id];
+    return w == null ? 'N/A' : 'Weight ' + fmtPct(w);
+  }
+
+  function rateText(s) {
+    return s.applicable ? s.rate + '%' : 'N/A';
+  }
+
+  function updateWeightChips(score) {
+    $$('[data-weight-for]').forEach(el => {
+      const id = el.getAttribute('data-weight-for');
+      el.textContent = weightLabel(id, score);
+      el.classList.toggle('is-excluded', isExcludedStatus(state.status[id]));
+    });
+  }
+
   function passScore() {
     const total = CASES.length;
     let pass = 0, fail = 0, blocked = 0, skipped = 0, na = 0, inprog = 0, done = 0;
+    let applicableWeight = 0, passWeight = 0;
     CASES.forEach(tc => {
       const s = state.status[tc.id];
       if (s) done++;
@@ -1684,13 +1739,22 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       if (s === 'skipped') skipped++;
       if (s === 'na') na++;
       if (s === 'inprogress') inprog++;
+      if (!isExcludedStatus(s)) {
+        applicableWeight += tcWeight(tc);
+        if (s === 'pass') passWeight += tcWeight(tc);
+      }
     });
     const applicable = total - skipped - na;
-    const rate = applicable ? Math.round((pass / applicable) * 100) : 0;
-    return { total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, done: done, applicable: applicable, rate: rate };
+    const rate = applicableWeight ? Math.round((passWeight / applicableWeight) * 100) : 0;
+    const res = { total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, done: done, applicable: applicable, rate: rate, applicableWeight: applicableWeight, passWeight: passWeight };
+    res.weights = weightsFor(res);
+    return res;
   }
 
   function approvalMessage(decision, rate) {
+    if ((decision === 'APPROVED' || decision === 'APPROVED FOR BETA DEPLOYMENT') && !passScore().applicable) {
+      return 'Cannot approve: every test case is marked N/A, so there is no pass rate to measure.';
+    }
     if (decision === 'APPROVED' && rate < APPROVE_MIN) {
       return 'Cannot approve: pass rate is ' + rate + '%, minimum 80% required.';
     }
@@ -1706,11 +1770,11 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
 
   function approvalScoreHTML(s) {
     const rate = s.applicable ? s.rate : 0;
-    const tone = rate >= APPROVE_MIN ? 'is-high' : rate >= BETA_MIN ? 'is-mid' : 'is-low';
+    const tone = !s.applicable ? 'is-low' : rate >= APPROVE_MIN ? 'is-high' : rate >= BETA_MIN ? 'is-mid' : 'is-low';
     const detail = s.applicable
       ? (s.pass + ' of ' + s.applicable + ' applicable (N/A excluded)')
       : 'No applicable cases (N/A excluded)';
-    return '<div class="approval-score-rate ' + tone + '">Pass rate <strong>' + rate + '%</strong></div>' +
+    return '<div class="approval-score-rate ' + tone + '">Pass rate <strong>' + rateText(s) + '</strong></div>' +
       '<div class="approval-score-detail">' + detail + '</div>' +
       '<div class="approval-score-chips">' +
         approvalChip(rate >= APPROVE_MIN, 'Approved ≥ 80%') +
@@ -1729,7 +1793,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       return '<span class="r-chip' + (met ? ' met' : '') + '">' + label + '</span>';
     }
     return '<div class="r-pass-box avoid-break">' +
-      '<div class="r-pass-rate">Pass rate <b>' + rate + '%</b></div>' +
+      '<div class="r-pass-rate">Pass rate <b>' + (applicable ? rate + '%' : 'N/A') + '</b></div>' +
       '<div class="r-pass-detail">' + detail + '</div>' +
       '<div class="r-pass-chips">' +
         chip(rate >= APPROVE_MIN, 'Approved ≥ 80%') +
@@ -1781,7 +1845,10 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     const openBlockers = fail + blocked;
     let decision = 'PENDING';
     let why = 'Complete all test cases to calculate a release recommendation.';
-    if (done === total) {
+    if (done === total && !applicable) {
+      decision = 'N/A';
+      why = 'Every test case is marked N/A, so there are no applicable cases to score.';
+    } else if (done === total) {
       if (fail === 0 && blocked === 0 && openHigh === 0 && rate >= 80) {
         decision = 'APPROVED';
         why = 'All cases complete, no failures or blockers, no open HIGH/CRITICAL issues, pass rate ' + rate + '%.';
@@ -1799,7 +1866,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     $('#m-total').textContent = total;
     $('#m-pass').textContent = pass;
     $('#m-fail').textContent = fail;
-    $('#m-rate').textContent = rate + '%';
+    $('#m-rate').textContent = rateText(score);
     $('#m-blocked') && ($('#m-blocked').textContent = blocked);
     $('#sum-total').textContent = total;
     $('#sum-pass').textContent = pass;
@@ -1807,14 +1874,15 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     $('#sum-blocked').textContent = blocked;
     $('#sum-skipped').textContent = skipped;
     $('#sum-inprog').textContent = inprog;
-    $('#sum-rate').textContent = rate + '%';
+    $('#sum-rate').textContent = rateText(score);
+    updateWeightChips(score);
     $('#sys-decision').textContent = decision;
     $('#sys-why').textContent = why;
     const color = decision === 'APPROVED' ? '#0f7a56' : decision === 'NO-GO' ? '#c81d25' : decision === 'CONDITIONAL RELEASE' ? '#b86a00' : '#555';
     $('#sys-decision').style.color = color;
-    $('#m-rate').style.color = rate === 100 && done === total ? '#0f7a56' : rate >= 80 ? '#b86a00' : done ? '#c81d25' : '';
-    syncApprovalUI({ total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, rate: rate, applicable: applicable, done: done });
-    return { total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, rate: rate, applicable: applicable, decision: decision, why: why, done: done, openHigh: openHigh, openBlockers: openBlockers };
+    $('#m-rate').style.color = !applicable ? (done ? '#555' : '') : rate === 100 && done === total ? '#0f7a56' : rate >= 80 ? '#b86a00' : done ? '#c81d25' : '';
+    syncApprovalUI({ total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, rate: rate, applicable: applicable, done: done, weights: score.weights });
+    return { total: total, pass: pass, fail: fail, blocked: blocked, skipped: skipped, na: na, inprog: inprog, rate: rate, applicable: applicable, weights: score.weights, decision: decision, why: why, done: done, openHigh: openHigh, openBlockers: openBlockers };
   }
 
   function collectFields() {
@@ -2221,7 +2289,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       const issues = (state.issues[tc.id] || '').trim();
       const initials = (state.initials[tc.id] || '').trim();
       return '<section class="r-case avoid-break">' +
-        '<div class="r-case-h"><b>' + tc.id + '</b>  ' + escapeHtml(tc.name) + ' <span class="r-sys">' + escapeHtml(tc.system) + '</span> ' + badge(st) +
+        '<div class="r-case-h"><b>' + tc.id + '</b>  ' + escapeHtml(tc.name) + ' <span class="r-sys">' + escapeHtml(tc.system) + '</span> ' + badge(st) + ' <span class="r-weight">' + escapeHtml(weightLabel(tc.id, summary)) + '</span>' +
         (initials ? ' <span class="r-ini">Initials: ' + escapeHtml(initials) + '</span>' : '') +
         '</div>' +
         '<div class="r-scope"><b>Scope:</b> ' + escapeHtml(tc.scope) + '</div>' +
@@ -2274,7 +2342,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
             '<div><b>' + summary.blocked + '</b><span>Blocked</span></div>' +
             '<div><b>' + summary.skipped + '</b><span>Skipped</span></div>' +
             '<div><b>' + summary.inprog + '</b><span>In Progress</span></div>' +
-            '<div><b>' + summary.rate + '%</b><span>Pass Rate</span></div>' +
+            '<div><b>' + rateText(summary) + '</b><span>Pass Rate</span></div>' +
           '</div>' +
         '</section>' +
         '<h2 class="r-h2">Test Cases</h2>' +
@@ -2289,7 +2357,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
           '<tr><td>N/A</td><td>' + (summary.na || 0) + '</td></tr>' +
           '<tr><td>In Progress</td><td>' + summary.inprog + '</td></tr>' +
           '<tr><td>Applicable Cases (excluding N/A / Skipped)</td><td>' + (summary.applicable != null ? summary.applicable : summary.total) + '</td></tr>' +
-          '<tr><td>Pass Rate</td><td>' + summary.rate + '% (' + summary.pass + ' of ' + (summary.applicable != null ? summary.applicable : summary.total) + ' applicable, N/A excluded)</td></tr>' +
+          '<tr><td>Pass Rate</td><td>' + (summary.applicable ? summary.rate + '% (' + summary.pass + ' of ' + summary.applicable + ' applicable; N/A excluded and its weight redistributed across the applicable cases)' : 'N/A (no applicable cases)') + '</td></tr>' +
         '</tbody></table>' +
         '<div class="avoid-break">' +
         '<h2 class="r-h2 red">Critical Issues Log</h2>' +
@@ -2370,6 +2438,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       .r-case { margin: 0 16px 10px; border: 1px solid #d8dbe0; border-radius: 6px; padding: 10px 12px; page-break-inside: avoid; break-inside: avoid; }
       .r-case-h { font-size: 12px; margin-bottom: 4px; }
       .r-case-h b { color: #e31837; margin-right: 4px; }
+      .r-weight { display: inline-block; font-size: 8px; font-weight: 800; color: #245; border: 1px solid #cfd3d8; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
       .r-sys { display: inline-block; background: #eef3f7; font-size: 8px; font-weight: 800; padding: 1px 6px; border-radius: 8px; margin: 0 6px; letter-spacing: .04em; }
       .r-badge { display: inline-block; font-size: 8px; font-weight: 800; padding: 1px 6px; border-radius: 8px; letter-spacing: .04em; }
       .r-ini { font-size: 10px; color: #555; margin-left: 8px; }
