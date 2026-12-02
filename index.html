@@ -1012,7 +1012,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       <div class="field span2"><label for="f-upgrade">Upgrade Path</label><input id="f-upgrade" data-key="upgradePath" type="text" value="1.9.25 → 1.9.26 (Force Update package required) → 1.9.28"></div>
       <div class="field"><label for="f-startfw">Starting Firmware</label><input id="f-startfw" data-key="startFw" type="text" placeholder="Installed version before update"></div>
       <div class="field"><label for="f-equip">Equipment Type</label>
-        <input id="f-equip" data-key="equipmentType" type="text" placeholder="e.g. ICMP-XS, SP4K, ScreenX">
+        <input id="f-equip" data-key="equipmentType" type="text" placeholder="e.g. Media Server, SP4K, ScreenX">
       </div>
     </div>
     <div class="instruct" style="margin-top:14px">
@@ -1024,13 +1024,13 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     <summary>Release Notes, Known Issues &amp; Beta Deployment Actions (Reference)</summary>
     <div class="ref-body" id="ref-body">
       <h3>Release Notes: SP4K Family 1.9.28 — Service release, 30 Oct 2026</h3>
-      <p>Included: ICMP 1.4.5.1; ICP-D 1.2.1.16; ICMP-XS 1.5.4. Source: R3306461_71_ReleaseNote.pdf, section 1.1 (page 1).</p>
-      <h3>Additions (ICMP-XS)</h3>
+      <p>Included: ICMP 1.4.5.1; ICP-D 1.2.1.16; Media Server 1.5.4. Source: R3306461_71_ReleaseNote.pdf, section 1.1 (page 1).</p>
+      <h3>Additions (Media Server)</h3>
       <ul>
         <li>Adds Linear Time Code (LTC) and immersive sound playback with CP850.</li>
         <li>Changes the conditions for the periodic self-test; details are not specified.</li>
       </ul>
-      <h3>Fixes (ICMP-XS)</h3>
+      <h3>Fixes (Media Server)</h3>
       <ul>
         <li>Force 3D: pause and subtitles from 2D DCPs are now supported.</li>
         <li>Playback/audio: fixes intermittent audio/video sync and AES67 audio glitches; improves LFE/subwoofer filtering.</li>
@@ -1043,11 +1043,11 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
       <h3>Limitations</h3>
       <ul>
         <li>ICMP-X on SP2K models: LUT-SCC 2D correction is not supported.</li>
-        <li>ICMP-XS: 3D test patterns follow the frame rate of the DCP being played.</li>
+        <li>Media Server: 3D test patterns follow the frame rate of the DCP being played.</li>
       </ul>
       <h3>Upgrade Note</h3>
       <ul>
-        <li>ICMP-XS systems upgrading from 1.9.25 or earlier to 1.9.26 or later require two sequential ICMP-XS update steps. Follow InfoT-1735.</li>
+        <li>Media Server systems upgrading from 1.9.25 or earlier to 1.9.26 or later require two sequential Media Server update steps. Follow InfoT-1735.</li>
         <li>Default path: 1.9.25 → 1.9.26 (Force Update package required) → 1.9.28. Use the Force Update package specifically for the 1.9.25-to-1.9.28 sequence as documented.</li>
       </ul>
       <h3>Known Issues</h3>
@@ -1243,8 +1243,8 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-001',
       name: 'Complete Content Ingest-to-Playback Lifecycle',
-      system: 'ICMP-XS',
-      scope: 'Content ingest (USB, TMS, ICMPX/ICMPXS) • FTR, TLR, ADV, KDM',
+      system: 'Media Server',
+      scope: 'Content ingest (USB, TMS, Media Server) • FTR, TLR, ADV, KDM',
       steps: [
         'Ingest DCP from USB drive',
         'Transfer content to auditorium from TMS',
@@ -1261,19 +1261,19 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-002',
       name: 'Playlist & Template Sync Workflow',
-      system: 'ICMP-XS',
-      scope: 'Playlist sync between TMS/ICMPXS • Content deletion past scheduled time period • Local playlist edit (break/restore sync) • Playlist auto-deletion • LIVE events',
+      system: 'Media Server',
+      scope: 'Playlist sync between TMS/Media Server • Content deletion past scheduled time period • Local playlist edit (break/restore sync) • Playlist auto-deletion • LIVE events',
       steps: [
-        'Create playlist in ICMP-XS',
+        'Create playlist in Media Server',
         'Try to delete content used in playlist',
         'Edit playlist locally (break sync)',
-        'Edit schedule on ICMPXS',
+        'Edit schedule on Media Server',
         'Play LIVE event show'
       ],
       expected: [
         'Validate edition of a created playlist from TMS schedule and load it and play correctly',
         'Content auto re-ingests if on a scheduled showtime',
-        'Edit the scheduler on ICMPXS and confirm TMS overrides it',
+        'Edit the scheduler on Media Server and confirm TMS overrides it',
         'LIVE event show plays with no interruption'
       ],
       hint: 'Known observation: An ingest initiated from the player that is not part of a scheduled show in Rosetta Bridge will not resume after recovery from a power outage.'
@@ -1281,7 +1281,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-003',
       name: 'Startup, Reboot, & Update',
-      system: 'ICMP-XS',
+      system: 'Media Server',
       scope: 'Startup initialization • System initialization on boot, Reboot, and Eco Mode • Software update process & timing • Settings persistence after reboot • Service recovery after power cycle',
       steps: [
         'Power and verify startup initialization',
@@ -1294,7 +1294,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
         'Simulate power cycle (outage) and confirm service recovery'
       ],
       expected: [
-        'ICMP-XS powers on and initializes without errors',
+        'Media Server powers on and initializes without errors',
         'Scheduler initializes correctly and displays accurate schedule',
         'Reboot from pedestal completes successfully',
         'Reboot from local UI completes successfully',
@@ -1308,7 +1308,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-004',
       name: 'All Board Files',
-      system: 'ICMP-XS',
+      system: 'Media Server',
       scope: 'Color Management files • GPIO automation configuration • Media Server automation (Devices, Groups, User Cues, System Cues, Input Cues) • File integrity verification',
       steps: [
         'Verify Color Management files',
@@ -1335,7 +1335,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-005',
       name: 'UI',
-      system: 'ICMP-XS',
+      system: 'Media Server',
       scope: 'UI navigation & responsiveness • Menu accessibility • Status displays • Button/control functionality • Screen transitions • Error message display',
       steps: [
         'Navigate through all main menus and verify responsiveness',
@@ -1362,7 +1362,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-006',
       name: 'Notifications & Device Monitoring',
-      system: 'ICMP-XS',
+      system: 'Media Server',
       scope: 'Errors & warnings • Device Monitoring',
       steps: [
         'Open Notifications panel and verify display',
@@ -1387,12 +1387,12 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-007',
       name: 'Projector Firmware & Eco Mode Operations',
-      system: 'ICMP-XS',
+      system: 'Media Server',
       scope: 'Software/firmware versions • Firmware update to projectors',
       steps: [
         'Navigate to projector settings and verify current firmware version displayed',
         'Check software/firmware version information accuracy',
-        'Initiate firmware update to projector from ICMP-XS',
+        'Initiate firmware update to projector from Media Server',
         'Monitor firmware update progress',
         'Verify projector restarts successfully after update',
         'Confirm new firmware version is reflected in system'
@@ -1411,7 +1411,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-008',
       name: 'Schedule Management & Data Integrity',
-      system: 'ICMP-XS',
+      system: 'Media Server',
       scope: 'Domain schedule display • Cancelled show behavior • Scheduler date navigation • Overlapping show handling • Invalid show removal • Started show persistence • Event order in playlists • Ghost event prevention',
       steps: [
         'Display schedules across all domains and verify accuracy',
@@ -1463,7 +1463,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     {
       id: 'TC-010',
       name: 'Sound & Audio Verification',
-      system: 'ICMP-XS',
+      system: 'Media Server',
       scope: 'Equalization • SPL • Mapping • Immersive Audio • Bulk EQ • Audio Profile Saving • Volume Test • AES3 • AES67',
       steps: [
         'Equalization: Apply or recall the approved house-curve / channel EQ and verify it is active on all configured channels.',
@@ -1510,7 +1510,7 @@ body.review-mode #bypass-row { pointer-events: none; opacity: .75; }
     },
     {
       title: 'Content corruption / hash-check failure',
-      description: 'Content ingest over fiber-optic networks may result in corruption or hash-check failures. A potential interaction between ICMP-XS and the fiber network infrastructure remains under investigation.',
+      description: 'Content ingest over fiber-optic networks may result in corruption or hash-check failures. A potential interaction between Media Server and the fiber network infrastructure remains under investigation.',
       severity: 'HIGH',
       status: 'IN PROGRESS',
       assigned: 'Barco R&D'
